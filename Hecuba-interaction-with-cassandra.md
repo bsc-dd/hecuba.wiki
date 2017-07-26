@@ -11,10 +11,13 @@ The underlying mechanism to write the data to Cassandra can be configured with a
 
 When the writing buffer holds 'WRITE_BUFFER_SIZE' elements the inserts become blocking operations.
 
-## Prefetch
-
-PREFETCH_SIZE
 
 ### Coherence with Cassandra
 To avoid replacing data which has not been written in Cassandra **the cache doesn't replace the objects which are not persistent**. This can lead to the cache holding only data that is pending to be written and replacing data which is used repeatedly. To avoid this situation it is recommended to set the `MAX_CACHE_SIZE` to a higher number than the `WRITE_BUFFER_SIZE`.
+
+
+## Prefetch
+
+The prefetch is the mechanism for which we can read a set of data efficiently.
+The number of elements in memory waiting to be read is defined by `PREFETCH_SIZE`.
 
