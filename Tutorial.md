@@ -4,13 +4,17 @@ At first, Hecuba may seem daunting, complex and scary. It is actually quite simp
 ## Outline
 This Hecuba tutorial is divided into N sections. In general I recommend you work through them in order but if you've come here just to learn about a specific topic then feel free to just go straight to that one.
 * 1\. Importing Hecuba
-* 2\. Defining the data model of an existing class
-    * 2.1 StorageDict data model specification
-    * 2.2 StorageObj data model specification
-* 3\. Defining the data model of a new object
+* 2\. Defining the data model
+    * 2.1\. Defining the data model of an existing class
+        * 2.1.1 StorageDict data model specification
+        * 2.1.2 StorageObj data model specification
+    * 2.2\. Defining the data model of a new object
+* 3\. Instantiating a class that inherits from an Hecuba class
 ## Some general house rules
 - Whenever you see <something> in the tutorial, what this means is that you are to replace this with something useful. Replace the whole thing (including the < and >). If you see something such as <n> then it usually means replace this with a number.
 - Whenever you see [something] this usually means that this something is optional. When you run the command you may put in the something or leave it out.
+## Hecuba User Manual
+Apart from this tutorial, a Hecuba User Manual is available at <link to Hecuba Manual>. The Manual may solve doubts that you may have while following this tutorial.
 # 1. Importing Hecuba
 Hecuba brings in an easy way to store data in a persistent DB without many modifications to the code. One of those modifications consists in modifying the user classes so that they can make use of Hecuba code. As the Hecuba User Manual explains, we have currently 2 different classes developed, that create an invisible bridge to the user: StorageObj and StorageDict.
 
@@ -41,12 +45,13 @@ from hecuba.hdict import StorageDict
 class <UserClassName>(StorageDict[, OtherClassInheritances]):
     ...
 ```
-# 2. Defining the data model of an existing class
+# 2. Defining the data model
+## 2.1 Defining the data model of an existing class
 Once the user class inherits from an Hecuba class, there is one more step to do. Although Python is a dynamically typed language, the database that Hecuba uses is not. The types of the data to be stored need to be specified when creating the database tables, and for this you will have to add them to a class commentary. Hecuba will read that class commentary and create the database tables accordingly.
 
 Also, not all attributes of a class need to be stored in the database. In most cases, classes have attributes that are only used internally, and are not relevant to the execution results. If we do not want an attribute to be stored in our database, we will simply not add it to the data model class commentary.
 
-## 2.1 StorageDict data model specification
+### 2.1.1 StorageDict data model specification
 So let's start with a class that only uses a python dictionary:
 ```python
 from hecuba.hdict import StorageDict
@@ -66,7 +71,7 @@ class <UserClassName>(StorageDict[, OtherClassInheritances]):
     def __init__(self):
         self.my_dict = {0:'first position'}
 ```
-## 2.2 StorageObj data model specification
+### 2.1.2 StorageObj data model specification
 Now we will work with a class that has several attributes:
 ```python
 from hecuba.storageobj import StorageObj
@@ -93,5 +98,29 @@ class <UserClassName>(StorageDict[, OtherClassInheritances]):
         self.my_version = '0.1'
 ```
 Note that the decorators now have a different name from the one used in StorageDicts (ClassField instead of TypeSpec).
-# 3. Defining the data model of a new object
+## 2.2 Defining the data model of a new object
 Besides adding Hecuba functionalities to existing user classes, we can directly create our own StorageObjs and StorageDicts. To do this, we will need to specify the data model of these persistent objects in their signature. Let's say we have a dictionary similar to the one used in last section.
+my_storageDict = StorageDict(None, [('int')],[('str')])
+# 3. Instantiating a class that inherits from an Hecuba class
+Once our class is prepared to be used together with the database, we need to know how to instantiate it. Hecuba classes that are instanced without specifying a name will work as local objects, without having their data stored in the database. In this section we will work with the following class:
+```python
+from hecuba.hdict import StorageDict
+
+class MyDictClass(StorageDict):
+    '''
+        @TypeSpec my_dict dict<<int>, str>
+    '''
+    def __init__(self):
+        self.my_dict = {0:'first position'}
+```
+If you want to instance the class, you need to do it this way:
+```python
+my_dict_class = MyDictClass([NameOfClassInDB])
+```
+If a name is given, the class will already be persistent, and it's data will be stored in the DB with the given name. Otherwise, all of the class's data will remain in local memory.
+
+Now, you may need your Hecuba class instance which is currently stored in local memory, to be stored in the DB. To do this, you can do it this way:
+```python
+my_dict_class.make_persistent(<NameOfClassInDB>)
+```
+In this case the name is mandatory, as the object will be stored in DB.
