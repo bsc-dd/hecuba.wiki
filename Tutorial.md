@@ -122,9 +122,9 @@ class *UserClassName*(StorageDict[, OtherClassInheritances]):
         self.my_dict = {0:'first position'}
 ```
 Otherwise, the following default names will be used:
-
 * key1, key2, ..., keyM
 * val1, val2, ..., valN
+Although names are not mandatory, it is recommended to use them as when iterating through dictionaries, returned values are labeled by their names.
 ## 2.2 Defining the data model of a new object
 Besides adding Hecuba functionalities to existing user classes, we can directly create our own StorageObjs and StorageDicts. To do this, we will need to specify the data model of these persistent objects in their signature. Let's say we have a dictionary similar to the one used in last section.
 ```python
