@@ -110,7 +110,7 @@ class *UserClassName*(StorageDict[, OtherClassInheritances]):
 ```
 Note that the decorators now have a different name from the one used in StorageDicts (ClassField instead of TypeSpec).
 ### 2.1.3 Specifying the field names
-The field names of a dictionary in the database can be specified in the data model definition. Otherwise, default names will be used:
+The field names of a dictionary in the database can be specified in the data model definition:
 ```python
 from hecuba.hdict import StorageDict
 
@@ -121,9 +121,15 @@ class *UserClassName*(StorageDict[, OtherClassInheritances]):
     def __init__(self):
         self.my_dict = {0:'first position'}
 ```
+Otherwise, the following default names will be used:
+
+* key1, key2, ..., keyM
+* val1, val2, ..., valN
 ## 2.2 Defining the data model of a new object
 Besides adding Hecuba functionalities to existing user classes, we can directly create our own StorageObjs and StorageDicts. To do this, we will need to specify the data model of these persistent objects in their signature. Let's say we have a dictionary similar to the one used in last section.
+```python
 my_storageDict = StorageDict(None, [('int')],[('str')])
+```
 # 3. Instantiating a class that inherits from an Hecuba class
 Once our class is prepared to be used together with the database, we need to know how to instantiate it. Hecuba classes that are instanced without specifying a name will work as local objects, without having their data stored in the database. In this section we will work with the following class:
 ```python
