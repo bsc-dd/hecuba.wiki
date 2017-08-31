@@ -56,7 +56,7 @@ So let's start with a class that only uses a python dictionary:
 ```python
 from hecuba.hdict import StorageDict
 
-class *UserClassName*(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict[, OtherClassInheritances]):
     def __init__(self):
         self.my_dict = {0:'first position'}
 ```
@@ -64,7 +64,7 @@ We can see that the UserClass dictionary has an integer as a key, and a string a
 ```python
 from hecuba.hdict import StorageDict
 
-class *UserClassName*(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict[, OtherClassInheritances]):
     '''
         @TypeSpec my_dict dict<<int>, str>
     '''
@@ -75,7 +75,7 @@ Note that python dictionaries are key-value stores. As they may have more than 1
 ```python
 from hecuba.hdict import StorageDict
 
-class *UserClassName*(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict[, OtherClassInheritances]):
     '''
         @TypeSpec my_dict dict<<int, int>, str, str, int>
     '''
@@ -87,7 +87,7 @@ Now we will work with a class that has several attributes:
 ```python
 from hecuba.storageobj import StorageObj
 
-class *UserClassName*(StorageObj[, OtherClassInheritances]):
+class ExampleClass(StorageObj[, OtherClassInheritances]):
     def __init__(self):
         self.my_dict = {0:'first position'}
         self.my_release = 2017
@@ -97,7 +97,7 @@ We can see that the UserClass has a dictionary with an integer as a key, and a s
 ```python
 from hecuba.hdict import StorageDict
 
-class *UserClassName*(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict[, OtherClassInheritances]):
     '''
         @ClassField my_dict dict<<int>, str>
         @ClassField my_release int
@@ -114,7 +114,7 @@ The field names of a dictionary in the database can be specified in the data mod
 ```python
 from hecuba.hdict import StorageDict
 
-class *UserClassName*(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict[, OtherClassInheritances]):
     '''
         @TypeSpec *dict_name* dict<<[field_name:]*field_type*>, [field_name:]*field_type*>
     '''
