@@ -12,7 +12,7 @@ This Hecuba tutorial is divided into N sections. In general I recommend you work
 * 3\. Instantiating a class that inherits from an Hecuba class
 ## Some general house rules
 - Whenever you see *something* in the tutorial, what this means is that you are to replace this with something useful. Replace the whole thing (including the *). If you see something such as *n* then it usually means replace this with a number.
-- Whenever you see [something] this usually means that this something is optional. When you run the command you may put in the something or leave it out.
+- Whenever you see -something- this usually means that this something is optional. When you run the command you may put in the something or leave it out.
 ## Hecuba User Manual
 Apart from this tutorial, a Hecuba User Manual is available at <link to Hecuba Manual>. The Manual may solve doubts that you may have while following this tutorial.
 # 1. Importing Hecuba
@@ -35,14 +35,14 @@ If you want the user class to obtain the StorageObj functionalities, this is the
 ```python
 from hecuba.storageobj import StorageObj
 
-class *UserClassName*(StorageObj[, OtherClassInheritances]):
+class *UserClassName*(StorageObj-, OtherClassInheritances-):
     ...
 ```
 In case that you want the user class to obtain the StorageDict functionalities, this is the way to do it:
 ```python
 from hecuba.hdict import StorageDict
 
-class *UserClassName*(StorageDict[, OtherClassInheritances]):
+class *UserClassName*(StorageDict-, OtherClassInheritances-):
     ...
 ```
 # 2. Defining the data model
@@ -56,7 +56,7 @@ So let's start with a class that only uses a python dictionary:
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict-, OtherClassInheritances-):
     def __init__(self):
         self.my_dict = {0:'first position'}
 ```
@@ -64,7 +64,7 @@ We can see that the UserClass dictionary has an integer as a key, and a string a
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict-, OtherClassInheritances-):
     '''
         @TypeSpec my_dict dict<<int>, str>
     '''
@@ -75,7 +75,7 @@ Note that python dictionaries are key-value stores. As they may have more than 1
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict-, OtherClassInheritances-):
     '''
         @TypeSpec my_dict dict<<int, int>, str, str, int>
     '''
@@ -87,7 +87,7 @@ Now we will work with a class that has several attributes:
 ```python
 from hecuba.storageobj import StorageObj
 
-class ExampleClass(StorageObj[, OtherClassInheritances]):
+class ExampleClass(StorageObj-, OtherClassInheritances-):
     def __init__(self):
         self.my_dict = {0:'first position'}
         self.my_release = 2017
@@ -97,7 +97,7 @@ We can see that the UserClass has a dictionary with an integer as a key, and a s
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict-, OtherClassInheritances-):
     '''
         @ClassField my_dict dict<<int>, str>
         @ClassField my_release int
@@ -114,9 +114,9 @@ The field names of a dictionary in the database can be specified in the data mod
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict[, OtherClassInheritances]):
+class ExampleClass(StorageDict-, OtherClassInheritances-):
     '''
-        @TypeSpec *dict_name* dict<<[field_name:]*field_type*>, [field_name:]*field_type*>
+        @TypeSpec *dict_name* dict<<-field_name:-*field_type*>, -field_name:-*field_type*>
     '''
     def __init__(self):
         self.my_dict = {0:'first position'}
@@ -127,10 +127,19 @@ Otherwise, the following default names will be used:
 
 Although names are not mandatory, it is recommended to use them as when iterating through dictionaries, returned values are labeled by their names.
 ## 2.2 Defining the data model of a new object
-Besides adding Hecuba functionalities to existing user classes, we can directly create our own StorageObjs and StorageDicts. To do this, we will need to specify the data model of these persistent objects in their signature. Let's say we have a dictionary similar to the one used in last section.
+Besides adding Hecuba functionalities to existing user classes, we can directly create our own StorageDicts. To do this, we will need to specify the data model of these persistent objects in their signature.
 ```python
-my_storageDict = StorageDict(None, [('int')],[('str')])
+*StorageDictName* = StorageDict(*StorageDictNameInDB*, *list_of_key_fields*, *list_of_value_fields*)
 ```
+Let's say we have a dictionary similar to the one used in last section:
+```python
+my_persistent_storageDict = StorageDict('my_persistent_storageDict', [('int')],[('str')])
+```
+If an object name is given, the object will be persistent. If you don't want the object to be persistent, name should be 'None'.
+```python
+my_nonpersistent_storageDict = StorageDict(None, [('int')],[('str')])
+```
+Note that names can be add to the dictionary fields, just like in a dictionary-inherited class comment.
 # 3. Instantiating a class that inherits from an Hecuba class
 Once our class is prepared to be used together with the database, we need to know how to instantiate it. Hecuba classes that are instanced without specifying a name will work as local objects, without having their data stored in the database. In this section we will work with the following class:
 ```python
@@ -145,7 +154,7 @@ class MyDictClass(StorageDict):
 ```
 If you want to instance the class, you need to do it this way:
 ```python
-my_dict_class = MyDictClass([NameOfClassInDB])
+my_dict_class = MyDictClass(-NameOfClassInDB-)
 ```
 If a name is given, the class will already be persistent, and it's data will be stored in the DB with the given name. Otherwise, all of the class's data will remain in local memory.
 
