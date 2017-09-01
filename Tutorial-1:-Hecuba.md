@@ -9,7 +9,7 @@ This Hecuba tutorial is divided into N sections. In general I recommend you work
     * [Outline](#outline)
     * [Some general house rules](#some-general-house-rules)
     * [Hecuba User Manual](#hecuba-user-manual)
-* [1. Importing Hecuba](#1.-importing-hecuba)
+* [1. Importing Hecuba](.#1.-importing-hecuba)
 * [2. Defining the data model](#2.-defining-the-data-model)
     * [2.1 Defining the data model of an existing class](#2.1-defining-the-data-model-of-an-existing-class)
         * [2.1.1 StorageDict data model specification](#2.1.1-storagedict-data-model-specification)
