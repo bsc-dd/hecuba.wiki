@@ -11,11 +11,11 @@ This Hecuba tutorial is divided into N sections. In general I recommend you work
     * [Hecuba User Manual](#hecuba-user-manual)
 * [1 Importing Hecuba](#1-importing-hecuba)
 * [2 Defining the data model](#2-defining-the-data-model)
-    * [2.1 Defining the data model of an existing class](#2.1-defining-the-data-model-of-an-existing-class)
-        * [2.1.1 StorageDict data model specification](#2.1.1-storagedict-data-model-specification)
-        * [2.1.2 StorageObj data model specification](#2.1.2-storageobj-data-model-specification)
-    * [2.2 Defining the data model of a new object](#2.2-defining-the-data-model-of-a-new-object)
-* [3. Instantiating a class that inherits from an Hecuba class](#3.-instantiating-a-class-that-inherits-from-an-hecuba-class)
+    * [Defining the data model of an existing class](#defining-the-data-model-of-an-existing-class)
+        * [StorageDict data model specification](#storagedict-data-model-specification)
+        * [StorageObj data model specification](#storageobj-data-model-specification)
+    * [Defining the data model of a new object](#defining-the-data-model-of-a-new-object)
+* [3 Instantiating a class that inherits from an Hecuba class](#3-instantiating-a-class-that-inherits-from-an-hecuba-class)
 ## Some general house rules
 - Whenever you see *something* in the tutorial, what this means is that you are to replace this with something useful. Replace the whole thing (including the *). If you see something such as *n* then it usually means replace this with a number.
 - Whenever you see -something- this usually means that this something is optional. When you run the command you may put in the something or leave it out.
