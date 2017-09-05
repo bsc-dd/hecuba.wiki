@@ -4,6 +4,7 @@ At first, Hecuba may seem daunting, complex and scary. It is actually quite simp
 
 ## Outline
 This Hecuba tutorial is divided into N sections. In general I recommend you work through them in order but if you've come here just to learn about a specific Hecuba feature then feel free to just go straight to that one.
+
 **Index**
 * [Introduction](#introduction)
     * [Outline](#outline)
