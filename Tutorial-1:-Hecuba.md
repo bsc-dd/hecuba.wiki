@@ -74,7 +74,7 @@ from hecuba.hdict import StorageDict
 
 class ExampleClass(StorageDict-, OtherClassInheritances-):
     '''
-        @TypeSpec my_dict dict<<int>, str>
+        @TypeSpec <<int>, str>
     '''
     def __init__(self):
         self.my_dict = {0:'first position'}
@@ -85,7 +85,7 @@ from hecuba.hdict import StorageDict
 
 class ExampleClass(StorageDict-, OtherClassInheritances-):
     '''
-        @TypeSpec my_dict dict<<int, int>, str, str, int>
+        @TypeSpec <<int, int>, str, str, int>
     '''
     def __init__(self):
         self.my_dict = {(0, 1):('first position', 'second_position', 1000)}
@@ -124,7 +124,7 @@ from hecuba.hdict import StorageDict
 
 class ExampleClass(StorageDict-, OtherClassInheritances-):
     '''
-        @TypeSpec *dict_name* dict<<-field_name:-*field_type*>, -field_name:-*field_type*>
+        @TypeSpec <<-field_name:-*field_type*>, -field_name:-*field_type*>
     '''
     def __init__(self):
         self.my_dict = {0:'first position'}
@@ -155,7 +155,7 @@ from hecuba.hdict import StorageDict
 
 class MyDictClass(StorageDict):
     '''
-        @TypeSpec my_dict dict<<int>, str>
+        @TypeSpec <<int>, str>
     '''
     def __init__(self):
         self.my_dict = {0:'first position'}
