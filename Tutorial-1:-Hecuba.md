@@ -18,6 +18,7 @@ This Hecuba tutorial is divided into N sections. In general I recommend you work
     * [Defining the data model of a new object](#defining-the-data-model-of-a-new-object)
 * [3 Instantiating a class that inherits from an Hecuba class](#3-instantiating-a-class-that-inherits-from-an-hecuba-class)
 * [4 Initializing a StorageDict attribute with values](#4-initializing-a-storagedict-attribute-with-values)
+* [5 Hands On](#5-hands-on)
 ## Some general house rules
 - Whenever you see * something * in the tutorial, what this means is that you are to replace this with something useful. Replace the whole thing (including the *). If you see something such as *n* then it usually means replace this with a number.
 - Whenever you see -something- this usually means that this something is optional. When you run the command you may put in the something or leave it out.
@@ -197,3 +198,5 @@ We can initialize a StorageDict from a StorageObj by assigning a python dictiona
 my_class.storage_dict = {-values-}
 ```
 Notice that this can only be done when the StorageDict is a parameter of another object. Assigning a python dictionary to an independent StorageDict object will result with the object becoming a python dictionary (as assignations to variables cannot be overridden as assignations to object attributes).
+
+# 5. Hands On
