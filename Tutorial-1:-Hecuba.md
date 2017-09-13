@@ -171,6 +171,26 @@ Now, you may need your Hecuba class instance which is currently stored in local 
 my_dict_class.make_persistent(*NameOfClassInDB*)
 ```
 In this case the name is mandatory, as the object will be stored in DB.
+
+Keep in mind that if any of your class methods has a name that is the same of a method from the parent class, this will be problematic. For the __init__ method, calling the parent class __init__ method after instantiating your class will solve the problem. 
+
+```python
+...
+# StorageDict case
+my_example_class = ExampleStoragedictClassInitNames()
+StorageDict.__init__(my_example_class)
+my_example_class.make_persistent(tablename)
+...
+```
+```python
+...
+# StorageObj case
+my_example_class = ExampleStorageObjClassInit()
+StorageObj.__init__(my_example_class)
+my_example_class.make_persistent(tablename)
+...
+```
+For the rest of the cases, modifying the methods names is the recommended approach.
 # 4. Initializing a StorageDict attribute with values
 We can initialize a StorageDict from a StorageObj by assigning a python dictionary:
 ```python
