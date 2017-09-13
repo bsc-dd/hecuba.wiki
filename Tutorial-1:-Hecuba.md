@@ -19,7 +19,7 @@ This Hecuba tutorial is divided into N sections. In general I recommend you work
 * [3 Instantiating a class that inherits from an Hecuba class](#3-instantiating-a-class-that-inherits-from-an-hecuba-class)
 * [4 Initializing a StorageDict attribute with values](#4-initializing-a-storagedict-attribute-with-values)
 ## Some general house rules
-- Whenever you see *something* in the tutorial, what this means is that you are to replace this with something useful. Replace the whole thing (including the *). If you see something such as *n* then it usually means replace this with a number.
+- Whenever you see * something * in the tutorial, what this means is that you are to replace this with something useful. Replace the whole thing (including the *). If you see something such as *n* then it usually means replace this with a number.
 - Whenever you see -something- this usually means that this something is optional. When you run the command you may put in the something or leave it out.
 ## Hecuba User Manual
 Apart from this tutorial, a Hecuba User Manual is available at <link to Hecuba Manual>. The Manual may solve doubts that you may have while following this tutorial.
