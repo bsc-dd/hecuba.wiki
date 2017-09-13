@@ -1,4 +1,4 @@
-# Hecuba interaction with cassandra
+# Hecuba interaction with Cassandra
 
 ## Cache
 Hecuba can be configured to use a cache for every `StorageObj`. In this way, the objects inserted and retrieved more often will be held in memory for fast access.
