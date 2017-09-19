@@ -43,14 +43,14 @@ If you want the user class to obtain the StorageObj functionalities, this is the
 ```python
 from hecuba.storageobj import StorageObj
 
-class *UserClassName*(StorageObj-, OtherClassInheritances-):
+class *UserClassName*(StorageObj, OtherOptionalClassInheritances):
     ...
 ```
 In case that you want the user class to obtain the StorageDict functionalities, this is the way to do it:
 ```python
 from hecuba.hdict import StorageDict
 
-class *UserClassName*(StorageDict-, OtherClassInheritances-):
+class *UserClassName*(StorageDict, OtherOptionalClassInheritances):
     ...
 ```
 # 2. Defining the data model
@@ -62,28 +62,38 @@ Also, not all attributes of a class need to be stored in the database. In most c
 ### StorageDict data model specification
 So let's start with a class that only uses a python dictionary:
 ```python
-from hecuba.hdict import StorageDict
-
-class ExampleClass(StorageDict-, OtherClassInheritances-):
-    def __init__(self):
-        self.my_dict = {0:'first position'}
+class My_Dict(dict):
+    def sum_keys(self, keys):
+        message = ''
+        for k in keys:
+            sum += self[k]
+        return sum
+my_dict = My_Dict()
+my_dict.update({0:'Correct', 1:'Result', 2:'Wrong'})
+print my_dict.sum_keys([0,1])
 ```
 We can see that the UserClass dictionary has an integer as a key, and a string as a value. With this information, we will now create the comment that specifies the data model:
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict-, OtherClassInheritances-):
+class My_Dict(StorageDict):
     '''
         @TypeSpec <<int>, str>
     '''
-    def __init__(self):
-        self.my_dict = {0:'first position'}
+    def sum_keys(self, keys):
+        message = ''
+        for k in keys:
+            sum += self[k]
+        return sum
+my_dict = My_Dict()
+my_dict.update({0:'Correct', 1:'Result', 2:'Wrong'})
+print my_dict.sum_keys([0,1])
 ```
 Note that python dictionaries are key-value stores. As they may have more than 1 key and 1 value, the key fields need to be specified by inserting them in the interior pair of < >:
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict-, OtherClassInheritances-):
+class ExampleClass(StorageDict, OtherOptionalClassInheritances):
     '''
         @TypeSpec <<int, int>, str, str, int>
     '''
@@ -95,7 +105,7 @@ Now we will work with a class that has several attributes:
 ```python
 from hecuba.storageobj import StorageObj
 
-class ExampleClass(StorageObj-, OtherClassInheritances-):
+class ExampleClass(StorageObj, OtherOptionalClassInheritances):
     def __init__(self):
         self.my_dict = {0:'first position'}
         self.my_release = 2017
@@ -105,7 +115,7 @@ We can see that the UserClass has a dictionary with an integer as a key, and a s
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict-, OtherClassInheritances-):
+class ExampleClass(StorageDict, OtherOptionalClassInheritances):
     '''
         @ClassField my_dict dict<<int>, str>
         @ClassField my_release int
@@ -122,7 +132,7 @@ The field names of a dictionary in the database can be specified in the data mod
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict-, OtherClassInheritances-):
+class ExampleClass(StorageDict, OtherOptionalClassInheritances):
     '''
         @TypeSpec <<-field_name:-*field_type*>, -field_name:-*field_type*>
     '''
