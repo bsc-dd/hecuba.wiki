@@ -148,15 +148,21 @@ Although names are not mandatory, it is recommended to use them as when iteratin
 ## Defining the data model of a new object
 Besides adding Hecuba functionalities to existing user classes, we can directly create our own StorageDicts. To do this, we will need to specify the data model of these persistent objects in their signature.
 ```python
-*StorageDictName* = StorageDict(*StorageDictNameInDB*, *list_of_key_fields*, *list_of_value_fields*)
+*StorageDictName* = StorageDict(*StorageDictNameInDB*,
+                                *list_of_key_fields*,
+                                *list_of_value_fields*)
 ```
 Let's say we have a dictionary similar to the one used in last section:
 ```python
-my_persistent_storageDict = StorageDict('my_persistent_storageDict', [('int')],[('str')])
+my_persistent_storageDict = StorageDict('my_persistent_storageDict',
+                                        [('int')],
+                                        [('str')])
 ```
 If an object name is given, the object will be persistent. If you don't want the object to be persistent, name should be 'None'.
 ```python
-my_nonpersistent_storageDict = StorageDict(None, [('int')],[('str')])
+my_nonpersistent_storageDict = StorageDict(None,
+                                           [('int')],
+                                           [('str')])
 ```
 Note that names can be add to the dictionary fields, just like in a dictionary-inherited class comment.
 # 3. Instantiating a class that inherits from an Hecuba class
