@@ -93,12 +93,12 @@ Note that python dictionaries are key-value stores. As they may have more than 1
 ```python
 from hecuba.hdict import StorageDict
 
-class ExampleClass(StorageDict, OtherOptionalClassInheritances):
+class My_Dict(StorageDict, OtherOptionalClassInheritances):
     '''
         @TypeSpec <<int, int>, str, str, int>
     '''
-    def __init__(self):
-        self.my_dict = {(0, 1):('first position', 'second_position', 1000)}
+my_dict = My_Dict()
+my_dict.update({(0,1):('Correct','Result', 2)})
 ```
 ### StorageObj data model specification
 Now we will work with a class that has several attributes:
