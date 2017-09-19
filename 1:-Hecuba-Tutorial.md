@@ -3,7 +3,7 @@ The following tutorial is intended to give you a solid foundation in how to use 
 At first, Hecuba may seem daunting, complex and scary. It is actually quite simple and intuitive (once you understand what is going on that is), and once you work through the following sections you will understand what is going on.
 
 ## Outline
-This Hecuba tutorial is divided into N sections. In general I recommend you work through them in order but if you've come here just to learn about a specific Hecuba feature then feel free to just go straight to that one.
+This Hecuba tutorial is divided into 4 main sections. In general I recommend you work through them in order but if you've come here just to learn about a specific Hecuba feature then feel free to just go straight to that one.
 
 **Index**
 * [Introduction](#introduction)
