@@ -232,4 +232,4 @@ final_result = 0
 for section in my_dict.split():
     final_result += calculate(section)
 ```
-The split method returns an iterator, so all data from an Hecuba structure is divided in regions, that can be processed independently. Although this might not be useful for sequential applications, it's almost a need for master-worker architectures.
+The split method returns an iterator, so all data from an Hecuba structure is divided in other Hecuba structures, each containing a region of the total data, that can be processed independently. Although this might not be useful for sequential applications, it's almost a need for master-worker architectures.
