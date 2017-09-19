@@ -18,6 +18,7 @@ This Hecuba tutorial is divided into 4 main sections. In general I recommend you
     * [Defining the data model of a new object](#defining-the-data-model-of-a-new-object)
 * [3 Instantiating a class that inherits from an Hecuba class](#3-instantiating-a-class-that-inherits-from-an-hecuba-class)
 * [4 Initializing a StorageDict attribute with values](#4-initializing-a-storagedict-attribute-with-values)
+* [5 Splitting Hecuba data structures](#5-splitting-hecuba-data-structures)
 ## Some general house rules
 - Whenever you see * something * in the tutorial, what this means is that you are to replace this with something useful. Replace the whole thing (including the *). If you see something such as *n* then it usually means replace this with a number.
 - Whenever you see -something- this usually means that this something is optional. When you run the command you may put in the something or leave it out.
@@ -85,7 +86,7 @@ class My_Dict(StorageDict):
         for k in keys:
             sum += self[k]
         return sum
-my_dict = My_Dict()
+my_dict = My_Dict('my_storage')
 my_dict.update({0:'Correct', 1:'Result', 2:'Wrong'})
 print my_dict.sum_keys([0,1])
 ```
@@ -97,7 +98,7 @@ class My_Dict(StorageDict, OtherOptionalClassInheritances):
     '''
         @TypeSpec <<int, int>, str, str, int>
     '''
-my_dict = My_Dict()
+my_dict = My_Dict('my_storage')
 my_dict.update({(0,1):('Correct','Result', 2)})
 ```
 ### StorageObj data model specification
@@ -201,9 +202,34 @@ my_example_class.make_persistent(tablename)
 ...
 ```
 For the rest of the cases, modifying the methods names is the recommended approach.
+
 # 4. Initializing a StorageDict attribute with values
 We can initialize a StorageDict from a StorageObj by assigning a python dictionary:
 ```python
 my_class.storage_dict = {-values-}
 ```
 Notice that this can only be done when the StorageDict is a parameter of another object. Assigning a python dictionary to an independent StorageDict object will result with the object becoming a python dictionary (as assignations to variables cannot be overridden as assignations to object attributes).
+
+# 5. Splitting Hecuba data structures
+It might be interesting for the user to parallelyze the execution of a method over data stored through Hecuba. To do this, there is the split method:
+```python
+from hecuba.hdict import StorageDict
+
+def calculate(self, section):
+    result = 0
+    for key0, val0 in section.iteritems():
+        if val0 == 'STOP'
+            result += 1
+    return result
+
+class My_Dict(StorageDict):
+    '''
+        @TypeSpec <<int>, str>
+    '''
+
+my_dict = My_Dict('my_storage')
+final_result = 0
+for section in my_dict.split():
+    final_result += calculate(section)
+```
+The split method returns an iterator, so all data from an Hecuba structure is divided in regions, that can be processed independently. Although this might not be useful for sequential applications, it's almost a need for master-worker architectures.
