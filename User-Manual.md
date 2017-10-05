@@ -1,11 +1,10 @@
-\[H\] ![image](HecubaLogo.png){width="350pt"}
+![image](HecubaLogo.png)
 
-# User Manual
 
 Autonomic Systems and e-Business Platforms group\
 Barcelona Supercomputing Center (CNS)\
 
-\[H\] ![image](BSC_Logo.jpg){width="100pt"}
+![image](BSC_Logo.jpg)
 
 Introduction
 ============
@@ -15,7 +14,7 @@ efficient access to data stores for big data applications. The current
 implementation of Hecuba supports Python applications that store data in
 memory or in Apache Cassandra database.
 
-\[H\] ![Queen Hecuba was the mother of the prophet
+![Queen Hecuba was the mother of the prophet
 Cassandra](Hecuba.jpg "fig:"){width="80pt"} ![Queen Hecuba was the
 mother of the prophet
 Cassandra](HecubaGenealogy.png "fig:"){width="370pt"}
