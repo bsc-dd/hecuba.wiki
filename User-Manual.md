@@ -562,16 +562,16 @@ Sequential applications
 To run a sequential application using Hecuba is really simple. Just get
 in the main Hecuba folder and execute the following command: 
 
-    ```bash
+    ```
     python myApp.py
     ```
 
-Parallel applications {#ParallelExec}
+Parallel applications 
 ---------------------
 
-To run a parallel Hecuba application using PyCOMPSs you should execute a bash script like the following one
+To run a parallel Hecuba application using PyCOMPSs you should execute a bash script like the following one:
 
-    ```bash
+    ```
     #!/bin/bash
 
     export APPPATH=$HOME/appl_dir
@@ -590,27 +590,27 @@ application, using environment variables. The only variable that needs
 to be set is the one to specify the application path (APPPATH), the rest
 of the variables have a default value and thus, it is optional to set
 them. Following we present the different groups that we have
-considered:\
+considered:
 General Hecuba variables:
 
--   APPPATH: path to the main Hecuba application folder\
+-   APPPATH: path to the main Hecuba application folder
     (path, must be defined before launching)
 
 -   CONTACT\_NAMES: list of the Storage System nodes separated by a
-    comma\
+    comma
     (text, default ’localhost’, example ’node1, node2, node3’)
 
--   NODE\_PORT: Storage System listening port\
+-   NODE\_PORT: Storage System listening port 
     (integer, default 9042)
 
 -   EXECUTION\_NAME: Default name for the upper level in the app
-    namespace hierarchy\
+    namespace hierarchy 
     (string, default ’my\_app’)
 
 Variables to tune Hecuba:
 
 -   BATCH\_SIZE: Size of the batch. It may have an impact in the
-    application performance\
+    application performance
     (integer, default 1)
 
 -   NUMBER\_OF\_BLOCKS: Number of partitions in which the data will be
@@ -627,10 +627,10 @@ Cassandra configuration variables:
 Example applications
 ====================
 
-Sequential application {#SequentialApplication}
+Sequential application 
 ----------------------
 
-In figure \[HecubaWordcountCodeCommented\] we see an example of a
+The following code shows an example of a
 sequential application, where all main Hecuba functions that the user
 can call are presented (listings \[ex:words\_attr\_classdef\] and
 \[ex:result\_attr\_classdef\] show the class files needed).
@@ -680,10 +680,9 @@ can call are presented (listings \[ex:words\_attr\_classdef\] and
 Parallel application
 --------------------
 
-Figure \[HecubaWordcountPyCOMPSsCodeCommented\] shows the same
-application shown in section \[SequentialApplication\], but we already
-use the tool described in chapter \[PyCOMPSs\], PyCOMPSs.
+The following code shows a parallel version of the application shown in section [Sequential application](https://github.com/bsc-dd/hecuba#Sequential_application) using PyCOMPSs
 
+    ```python
     from app.words import Words
     from app.result import Result
     from pycompss.api.task import task
@@ -724,11 +723,9 @@ use the tool described in chapter \[PyCOMPSs\], PyCOMPSs.
         '''
         @ClassField instances dict <<word:str>,instances:int>
         '''
+    ````
 
-In this case, the class files are the same as for the application in
-section \[HecubaWordcountCodeCommented\].
+[1]: http://compss.bsc.es/releases/compss/latest/docs/COMPSs\_User\_Manual\_App\_Development.pdf
 
-[^1]: http://compss.bsc.es/releases/compss/latest/docs/COMPSs\_User\_Manual\_App\_Development.pdf
-
-[^2]: it can be downloaded from
+[2]: it can be downloaded from
     https://www.bsc.es/research-and-development/software-and-apps/software-list/comp-superscalar/downloads
