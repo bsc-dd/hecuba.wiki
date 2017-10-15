@@ -401,8 +401,6 @@ iteration that allows iterating on each of these partitions.
     extend the support to iteration with the implementation of other
     Python iteration methods.
 
-<!-- -->
-
 -   **Iterating on *StorageObjs***: Similar to iterating over
     StorageDicts, we can use the method *split* for a StorageObj. This will create an Iterator over partitions of
     it (in this case, partitions are StorageObjs). Each partition will
@@ -428,7 +426,7 @@ all data and meta-data associated to the specified object.
     ```python
     o1.o1dict.del_persistent()
     o1.del_persistent()
-    ```
+    ````
 
 Hecuba Deployment
 =================
