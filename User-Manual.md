@@ -416,17 +416,16 @@ iteration that allows iterating on each of these partitions.
             do_something(key)
     ```
 
+
 Deleting data from the data store
 ---------------------------------
 
 In order to delete a *StorageObj* or a *StorageDict* from the data
-store, Hecuba provides the method *del\_persistent*. This method deletes
+store, Hecuba provides the method *del_persistent*. This method deletes
 all data and meta-data associated to the specified object.
 
-    ```python
     o1.o1dict.del_persistent()
     o1.del_persistent()
-    ````
 
 Hecuba Deployment
 =================
