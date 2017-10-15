@@ -473,7 +473,7 @@ storage that for example can be used to enhance data locality. Here we
 only introduce the main features implemented by Hecuba to interact with
 COMPSs and, in particular, with the Python binding (from now on,
 PyCOMPSs); more Documentation about this can be found in the COMPSs
-Manual[1].
+Manual ([PyCOMPSs Manual]http://compss.bsc.es/releases/compss/latest/docs/COMPSs\_User\_Manual\_App\_Development.pdf).
 
 Tasks in PyCOMPSs
 -----------------
@@ -516,7 +516,7 @@ Requirements to use Hecuba with PyCOMPSs
 ----------------------------------------
 
 The first thing that a programmer needs to do is to install the COMPSs
-runtime and the PyCOMPSs binding [^2]. To make an Hecuba application use
+runtime and the PyCOMPSs binding (PyCOMPSs is available at https://www.bsc.es/research-and-development/software-and-apps/software-list/comp-superscalar/downloads). To make an Hecuba application use
 PyCOMPSs the programmers have to make sure to add the folders and
 directories following the next structure:
 
@@ -726,8 +726,3 @@ The following code shows a parallel version of the application shown in section 
         @ClassField instances dict <<word:str>,instances:int>
         '''
     ````
-
-[1]: http://compss.bsc.es/releases/compss/latest/docs/COMPSs\_User\_Manual\_App\_Development.pdf
-
-[2]: it can be downloaded from
-    https://www.bsc.es/research-and-development/software-and-apps/software-list/comp-superscalar/downloads
