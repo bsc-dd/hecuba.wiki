@@ -663,12 +663,14 @@ can call are presented.
 
     from hecuba.storageobj import storageobj
     ````
+
     ```python
     class Words(StorageObj):
         '''
         @ClassField wordinfo dict <<position:int>,wordinfo:str>
         '''
     ```
+
     ```python
     from hecuba.storageobj import storageobj
 
