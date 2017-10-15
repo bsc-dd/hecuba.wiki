@@ -368,7 +368,7 @@ iteration that allows iterating on each of these partitions.
     partitions to facilitate a balanced work assignment between
     processors. Currently, the number of partitions is a parameter that
     the user can configure to tune the load balancing (see section
-    \[config\_param\]). As part of our future work, we plan to automate
+    [Hecuba configuration parameters](https://github.com/bsc-dd/hecuba/wiki/User-Manual#hecuba_configuration_parameters)). As part of our future work, we plan to automate
     the calculation of this value. To enhance data locality, Hecuba
     takes into account the location of all data across the distributed
     storage system and assigns to each partition only data that resides
@@ -582,7 +582,7 @@ complex. We need to use a script to the one in listing
     --lang=python \
     $APPPATH/myApp.py
 
-Hecuba Configuration Parameters {#config_param}
+Hecuba Configuration Parameters
 -------------------------------
 
 There are several parameters that can be defined when running our
