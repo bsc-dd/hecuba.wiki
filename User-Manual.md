@@ -488,7 +488,8 @@ The following code shows an example of an Hecuba task used by
 PyCOMPSs. As a parameter of the task, the user must specify the type of
 data returned (if any). In this case, partialResult is a Python
 dictionary.
-```python
+
+    ```python
     @task(returns = dict)
     def wordcountTask(partition):
         partialResult = {}
@@ -498,7 +499,7 @@ dictionary.
             else:
                 partialResult[word] = partialResult[word] + 1
         return partialResult
-```
+    ```
 
 Data Locality using PyCOMPSs
 ----------------------------
@@ -637,7 +638,6 @@ can call are presented.
     ```python
     from app.words import Words
     from app.result import Result
-
 
     def wordcountTask(block):
         partialResult = {}
