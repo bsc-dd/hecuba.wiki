@@ -384,11 +384,11 @@ iteration that allows iterating on each of these partitions.
     ```
 
 
+<!-- -->
 
 -   **Iterating over partitions**: To iterate over data in a partition,
     Hecuba implements the following iterators.
 
-   ```python
       for key in partition:
             #here we'll have access to each of the keys of the block
       for key in partition.iterkeys():
@@ -397,7 +397,7 @@ iteration that allows iterating on each of these partitions.
             #here we'll have access to each of the values of the block
       for key,value in partition.iteritems():
             #here we'll have access to each of the keys and values of the block
-    ```
+  
     Notice that these methods are the same that Python provides for
     iterating over dictionaries. As part of our future work, we plan to
     extend the support to iteration with the implementation of other
