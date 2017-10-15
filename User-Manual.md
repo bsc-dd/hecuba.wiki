@@ -423,21 +423,21 @@ Deleting data from the data store
 
 In order to delete a *StorageObj* or a *StorageDict* from the data
 store, Hecuba provides the method *del\_persistent*. This method deletes
-all data and meta-data associated to the specified object (see listing
-\[code:delete\_persistent\]).
-
+all data and meta-data associated to the specified object.
+```python
     o1.o1dict.del_persistent()
     o1.del_persistent()
+```
 
 Hecuba Deployment
 =================
 
 The first step is to download the source code from the following
 repository:\
-https://github.com/cugni/hecuba\
+https://github.com/bsc-dd/hecuba\
 To deploy an Hecuba application, the user needs to make sure the folders
 and directories of the Hecuba application follow the structure presented
-here (also represented in figure \[hecubaFolders\]):
+here:
 
 -   main folder: contains the following files and sub-folders:
 
@@ -463,7 +463,7 @@ here (also represented in figure \[hecubaFolders\]):
 
 \[hecubaFolders\]
 
-Support to automatic parallelization: PyCOMPSs {#PyCOMPSs}
+Support to automatic parallelization: PyCOMPSs
 ==============================================
 
 COMPS Superscalar is a framework which aims to ease the development and
@@ -484,11 +484,11 @@ PyCOMPSs allow programmers to indicate that a particular function can be
 executed in parallel using a decorator just before the definition of the
 function, and this way the function will be treated as a task to be sent
 to a computing node.\
-Listing \[code:PyCOMPSsWC\] shows an example of an Hecuba task used by
+The following code shows an example of an Hecuba task used by
 PyCOMPSs. As a parameter of the task, the user must specify the type of
 data returned (if any). In this case, partialResult is a Python
 dictionary.
-
+```python
     @task(returns = dict)
     def wordcountTask(partition):
         partialResult = {}
@@ -498,6 +498,7 @@ dictionary.
             else:
                 partialResult[word] = partialResult[word] + 1
         return partialResult
+```
 
 Data Locality using PyCOMPSs
 ----------------------------
@@ -517,8 +518,7 @@ Requirements to use Hecuba with PyCOMPSs
 The first thing that a programmer needs to do is to install the COMPSs
 runtime and the PyCOMPSs binding [^2]. To make an Hecuba application use
 PyCOMPSs the programmers have to make sure to add the folders and
-directories following the next structure (it is also presented in figure
-\[fig:hecubaFolders2\]):
+directories following the next structure:
 
 - launch.sh is the script to launch a PyCOMPSs application.\
 - The storage folder contains:\
@@ -528,7 +528,7 @@ objects managed by Hecuba, it shouldn’t be modified.\
 - StorageItf.jar implements the interface that enables COMPSs exploit
 the information about the data storage. The command to execute the
 application has a parameter to specify the name and location of this
-file (see listing \[code:exec\_par\_hecuba\]).
+file.
 
 \[H\] ![image](HecubaFilesStructurePyCOMPSs.png){width="350pt"}
 
@@ -555,7 +555,7 @@ package should be present on the system.
 How to execute
 ==============
 
-Sequential applications {#SequentialExec}
+Sequential applications
 -----------------------
 
 To run a sequential application using Hecuba is really simple. Just get
