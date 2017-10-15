@@ -387,6 +387,7 @@ iteration that allows iterating on each of these partitions.
 
 -   **Iterating over partitions**: To iterate over data in a partition,
     Hecuba implements the following iterators.
+
    ```python
       for key in partition:
             #here we'll have access to each of the keys of the block
@@ -411,7 +412,7 @@ iteration that allows iterating on each of these partitions.
     each of them containing a chunk of its data.
 
     ```python
-    for so_partition in so.split():             # Split Iterator
+    for so_partition in so.split():         # Split Iterator
         # Here we'll have access to each partition of the StorageObj
     for key in so_partition.sd1.iterkeys(): # Regular Iterator
             do_something(key)
