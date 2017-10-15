@@ -383,7 +383,7 @@ iteration that allows iterating on each of these partitions.
             do_something(key)
     ```
 
-<!-- -->
+
 
 -   **Iterating over partitions**: To iterate over data in a partition,
     Hecuba implements the following iterators.
