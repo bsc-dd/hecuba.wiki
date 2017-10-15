@@ -2,7 +2,7 @@
 
 
 Autonomic Systems and e-Business Platforms group\
-Barcelona Supercomputing Center (CNS)\
+Barcelona Supercomputing Center (CNS)
 
 ![image](BSC_Logo.jpg)
 
@@ -308,7 +308,7 @@ separate the identifiers of each level in the namespace. If the identifier does 
 Hecuba interprets that the identifier refers just to the name in the
 lowest level in the namespace hierarchy (there are default values for
 the rest of the components to identify the data that the user can
-configure through environment variables, see section \[config\_param\])
+configure through environment variables, see section [Hecuba configuration parameters](https://github.com/bsc-dd/hecuba/wiki/User-Manual#Hecuba_configuration_parameters))
 ```python
     my_new_obj1=MyClassName()
 
