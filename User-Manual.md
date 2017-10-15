@@ -114,7 +114,8 @@ writes on a particular key of dictionary *result* in object *r*.
 ```
 The following block shows the code of a sequential version of the
 wordcount application: it stores in *Result* object the number of
-occurrences of each word in *Words*.\
+occurrences of each word in *Words*.
+
 ```python
     from app.book import Book
     from app.result import Result
@@ -222,10 +223,8 @@ In the case of dictionaries, the programmer can optionally assign a name
 to each component of the dictionary (keys and values). These names can
 help to users to identify their data in the data store if they use an
 external mechanism to access them (for example, some existing tool to
-access the data store). In this case the example showed in code
-\[code:dict\_key\_tupleA\] will be as listed in listing
-\[code:dict\_key\_tupleB\].
-
+access the data store). 
+```python
     class MyClass(StorageObj):
        '''
        @ClassField MyAttribute_1 int
@@ -233,7 +232,7 @@ access the data store). In this case the example showed in code
        @ClassField MyAttribute_3 dict <<int, text>, int>
        @ClassField MyAttribute_4 dict <<mykey1:int, mykey2:text>, myvalue:int>
        '''
-
+```
 Currently, Hecuba supports the following types: Integers, Floats,
 Strings, Lists, Dictionaries, Tuples.
 
@@ -252,52 +251,50 @@ describing the type of each key and value. The rest of the class can be
 empty or can contain any definition decided by the programmer. The
 format of the annotation is a Python comment. The line must start with
 the keyword *@TypeSpec* and continue with the name of the keys and
-values and its types (see listing \[code:dictclassdef\]).
-
+values and its types.
+```python
     class ClassName(StorageDict):
        '''
        @TypeSpec <dictionary_type_specification>
        '''
-
-For example, listing \[dictclassdef2\] shows the definition of a
+```
+For example, the following code shows the definition of a
 dictionary with one key of type int and one value of type string.
-
+```python
     class MyClass(StorageDict):
        '''
        @TypeSpec <<int>, str>
        '''
+```
 
 The programmer can optionally assign a name to each component of the
 dictionary (keys and values). These names can help to users to identify
 their data in the data store if they use an external mechanism to access
-them (for example, some existing tool to access the data store). In this
-case the example showed in code \[dictclassdef2\] will be as listed in
-listing \[dictclassdef3\].
-
+them (for example, some existing tool to access the data store).
+```python
     class MyClass(StorageDict):
        '''
        @TypeSpec <<mykey1:int>, myvalue:str>
        '''
+```
 
 Additional keys or values can be add to a *StorageDict* class
-definition, as shown in \[dict\_key\_tupleB\].
-
+definition.
+```python
     class MyClass(StorageDict):
        '''
        @TypeSpec <<mykey1:int, mykey2:str>, myvalue1:int, myvalue2:int, myvalue3:str>
        '''
-
+```
 Currently, Hecuba supports the following types: Integers, Floats,
 Strings, Lists, Dictionaries, Tuples.
 
-Instantiation and access {#section:Instantiation}
+Instantiation and access #section:Instantiation
 ------------------------
 
 Hecuba provides two different constructors to instantiate classes that
-inherit from *StorageObj*s and *StorageDict*s. The first one (see
-listing \[code:constructors\]) is to instantiate new objects that have
-no persistent data associated. The second one (see listing
-\[code:constructors2\]) is to instantiate both objects that have no
+inherit from *StorageObj*s and *StorageDict*s. The first one is to instantiate new objects that have
+no persistent data associated. The second one is to instantiate both objects that have no
 persistent data and objects that already have persistent data. In this
 case, the constructor receives a string as the parameter, which is the
 identifier of the data inside the data store (Hecuba checks if there
