@@ -289,7 +289,7 @@ definition.
 Currently, Hecuba supports the following types: Integers, Floats,
 Strings, Lists, Dictionaries, Tuples.
 
-Instantiation and access #section:Instantiation
+Instantiation and access
 ------------------------
 
 Hecuba provides two different constructors to instantiate classes that
@@ -304,18 +304,18 @@ namespaces and to specify several levels of the hierarchy with just one
 identifier. For example, directory name and file name, in the case of
 file systems, or keyspace name and table name, in the case of Apache
 Cassandra. The format of the identifier specifies that a dot must
-separate the identifiers of each level in the namespace (see listing
-\[code:constructors3\]). If the identifier does not contain a dot then
+separate the identifiers of each level in the namespace. If the identifier does not contain a dot then
 Hecuba interprets that the identifier refers just to the name in the
 lowest level in the namespace hierarchy (there are default values for
 the rest of the components to identify the data that the user can
 configure through environment variables, see section \[config\_param\])
-
+```python
     my_new_obj1=MyClassName()
 
     my_new_obj2=MyClassName("Table")
 
     my_new_obj3=MyClassName("Keyspace.Table")
+```
 
 From the point of view of the programmers, both objects with persistent
 data and objects without persistent data are accessed in the same way:
@@ -324,9 +324,8 @@ a *StorageObj* or a *StorageDict* and executes the suitable code to
 refer to the involved data. Notice that some accesses to persistent data
 may be solved without accessing the data store because Hecuba implements
 a cache to keep recently used persistent data and thus, save accesses to
-the data store. Listing \[code:access\_translation\] represents how
-Hecuba solve some types of accesses.
-
+the data store.
+```python
     o1=MySOClass()               # instantiation of an object without persistent data
     o1.MySOClassDict[0]=1        # access to a regular Python object in memory
     value1=o2.MySOClassDict[0]   # access to the data store to retrieve the data
@@ -334,32 +333,31 @@ Hecuba solve some types of accesses.
     o2=MySOClass("Table")        # instantiation of an object with persistent data
     o2.MyAttribute=2             # saved to Hecuba cache in memory, to be stored in the
                                  # database later
-
+```
 For a simpler interface, *StorageDict*s can also be instanciated without
 a class inheriting from them. In that case, the type specification will
-need to be given as parameters of the initialization method, as it can
-be seen in listing \[code:constructors4\].
-
+need to be given as parameters of the initialization method.
+```python
     my_storageDict = StorageDict("SD", [('key', 'int')],[('value', 'str')])
-
+```
 In case that the *StorageDict* needs to be initialized without
-persistence, the name field has to be set as None (listing
-\[code:constructors5\])
-
+persistence, the name field has to be set as None.
+```python
     my_storageDict = StorageDict(None, [('key', 'int')],[('value', 'str')])
+```
 
-Methods for Iterating {#Iteration}
+Methods for Iterating 
 ---------------------
 
 In order to support data partitioning, Hecuba classes implement the
-method *split* (see listing \[split\]). This method returns an iterator
+method *split*. This method returns an iterator
 on the object that for each iteration returns an iterable chunk of data.
 This is useful to support the implementation of data-driven distributed
 applications: developers can define parallel tasks each of them working
 on one of these chunks of data. Hecuba supports an additional level of
 iteration that allows iterating on each of these partitions.
 
-\[H\] ![image](HecubaIterators.png){width="250pt"} \[fig:iterators\]
+\[H\] ![image](HecubaIterators.png)
 
 -   **Iterating over *StorageDicts***: The *split* method (see listing
     \[split\]) implemented by the *StorageDict* returns an iterator over
