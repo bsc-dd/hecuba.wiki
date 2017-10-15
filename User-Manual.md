@@ -357,10 +357,9 @@ applications: developers can define parallel tasks each of them working
 on one of these chunks of data. Hecuba supports an additional level of
 iteration that allows iterating on each of these partitions.
 
-\[H\] ![image](HecubaIterators.png)
+![image](HecubaIterators.png)
 
--   **Iterating over *StorageDicts***: The *split* method (see listing
-    \[split\]) implemented by the *StorageDict* returns an iterator over
+-   **Iterating over *StorageDicts***: The *split* method implemented by the *StorageDict* returns an iterator over
     partitions of it. The current criteria to create the partitions
     (which are in fact other StorageDicts assigned to subsets of the
     original StorageDict data) is oriented to favor the load balancing
