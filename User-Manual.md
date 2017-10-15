@@ -424,17 +424,18 @@ Deleting data from the data store
 In order to delete a *StorageObj* or a *StorageDict* from the data
 store, Hecuba provides the method *del\_persistent*. This method deletes
 all data and meta-data associated to the specified object.
-```python
+
+    ```python
     o1.o1dict.del_persistent()
     o1.del_persistent()
-```
+    ```
 
 Hecuba Deployment
 =================
 
 The first step is to download the source code from the following
 repository:\
-https://github.com/bsc-dd/hecuba\
+https://github.com/bsc-dd/hecuba.
 To deploy an Hecuba application, the user needs to make sure the folders
 and directories of the Hecuba application follow the structure presented
 here:
@@ -458,10 +459,8 @@ here:
 
     -   **tests** folder: contains the Hecuba tests. Should not be
         modified by users.
+![image](HecubaFilesStructureAlone.png)
 
-\[H\] ![image](HecubaFilesStructureAlone.png){width="260pt"}
-
-\[hecubaFolders\]
 
 Support to automatic parallelization: PyCOMPSs
 ==============================================
@@ -475,7 +474,7 @@ storage that for example can be used to enhance data locality. Here we
 only introduce the main features implemented by Hecuba to interact with
 COMPSs and, in particular, with the Python binding (from now on,
 PyCOMPSs); more Documentation about this can be found in the COMPSs
-Manual[^1].
+Manual[1].
 
 Tasks in PyCOMPSs
 -----------------
@@ -483,7 +482,8 @@ Tasks in PyCOMPSs
 PyCOMPSs allow programmers to indicate that a particular function can be
 executed in parallel using a decorator just before the definition of the
 function, and this way the function will be treated as a task to be sent
-to a computing node.\
+to a computing node.
+
 The following code shows an example of an Hecuba task used by
 PyCOMPSs. As a parameter of the task, the user must specify the type of
 data returned (if any). In this case, partialResult is a Python
@@ -510,7 +510,7 @@ different partition of data. COMPSs will call a function called
 partition to run from each worker, and the information will be sent from
 that Cassandra node to that worker.
 
-\[H\] ![image](DataLocalityBig3.png){width="330pt"}
+ ![image](DataLocalityBig3.png)
 
 Requirements to use Hecuba with PyCOMPSs
 ----------------------------------------
@@ -520,35 +520,36 @@ runtime and the PyCOMPSs binding [^2]. To make an Hecuba application use
 PyCOMPSs the programmers have to make sure to add the folders and
 directories following the next structure:
 
-- launch.sh is the script to launch a PyCOMPSs application.\
-- The storage folder contains:\
+- launch.sh is the script to launch a PyCOMPSs application.
+- The storage folder contains:
 - api.py implements the interface that enables PyCOMPSs to deal with
-objects managed by Hecuba, it shouldn’t be modified.\
-- \_\_init\_\_.py is empty, but needed to import all other files.\
+objects managed by Hecuba, it shouldn’t be modified.
+- \_\_init\_\_.py is empty, but needed to import all other files.
 - StorageItf.jar implements the interface that enables COMPSs exploit
 the information about the data storage. The command to execute the
 application has a parameter to specify the name and location of this
 file.
 
-\[H\] ![image](HecubaFilesStructurePyCOMPSs.png){width="350pt"}
-
-\[fig:hecubaFolders2\]
+ ![image](HecubaFilesStructurePyCOMPSs.png)
 
 How to install
 ==============
 
-A file named *setup.py* should be present inside the root folder.\
+A file named *setup.py* should be present inside the root folder.
+
 By running the command **python setup.py install** the application will
 be installed to the system. However, a more versatile install is
 produced by adding **--user** to the previous command which will install
-the application in the user space, thus not requiring privileges.\
+the application in the user space, thus not requiring privileges.
+
 This procedure will launch a cmake process which builds a submodule of
 the application, producing a lot of output, which is completely normal.
 It may occur that the compiler picked by Cmake doesn’t support C++11
 which will stop the building procedure. In this case, the environment
 flags “CC” and “CXX” should be defined to point to the C and C++
 compilers respectively and the installing command relaunched. At this
-point the installation should proceed and finish without errors.\
+point the installation should proceed and finish without errors.
+
 Bear in mind that to be able to use Numpy arrays, the Numpy developer
 package should be present on the system.
 
@@ -559,18 +560,16 @@ Sequential applications
 -----------------------
 
 To run a sequential application using Hecuba is really simple. Just get
-in the main Hecuba folder and follow the code in listing
-\[code:exec\_seq\_hecuba\].
-
+in the main Hecuba folder and execute the following command: 
+    ```shell
     python myApp.py
+    ```
 
 Parallel applications {#ParallelExec}
 ---------------------
 
-To run a parallel Hecuba application using PyCOMPSs it is a little more
-complex. We need to use a script to the one in listing
-\[code:exec\_par\_hecuba\]
-
+To run a parallel Hecuba application using PyCOMPSs you should execute a bash script like the following one
+    ```shell
     #!/bin/bash
 
     export APPPATH=$HOME/appl_dir
@@ -579,6 +578,7 @@ complex. We need to use a script to the one in listing
     --classpath=$APPPATH/storage/StorageItf.jar \
     --lang=python \
     $APPPATH/myApp.py
+    ```
 
 Hecuba Configuration Parameters
 -------------------------------
