@@ -376,7 +376,7 @@ iteration that allows iterating on each of these partitions.
     consider data location as a factor when taking task assignment
     decisions.
 
-    ``` {#split caption="Data" partitioning="" of="" a="" StorageDict="" label="split"}
+    ```python
     for sd_partition in so.sd.split():      # Split Iterator
         # Here we'll have access to each partition of the StorageDict
         for key in sd_partition.iterkeys(): # Regular Iterator
@@ -386,12 +386,8 @@ iteration that allows iterating on each of these partitions.
 <!-- -->
 
 -   **Iterating over partitions**: To iterate over data in a partition,
-    Hecuba implements the iterators shown in listing \[code:Iterators\].
-    Notice that these methods are the same that Python provides for
-    iterating over dictionaries. As part of our future work, we plan to
-    extend the support to iteration with the implementation of other
-    Python iteration methods.
-
+    Hecuba implements the following iterators.
+```python
                 for key in partition:
                     #here we'll have access to each of the keys of the block
                 for key in partition.iterkeys():
@@ -400,18 +396,23 @@ iteration that allows iterating on each of these partitions.
                     #here we'll have access to each of the values of the block
                 for key,value in partition.iteritems():
                     #here we'll have access to each of the keys and values of the block
-            
+    ```        
+    Notice that these methods are the same that Python provides for
+    iterating over dictionaries. As part of our future work, we plan to
+    extend the support to iteration with the implementation of other
+    Python iteration methods.
+
+                
 
 <!-- -->
 
 -   **Iterating on *StorageObjs***: Similar to iterating over
-    StorageDicts, we can use the method *split* for a StorageObj(see
-    listing \[split2\]). This will create an Iterator over partitions of
+    StorageDicts, we can use the method *split* for a StorageObj. This will create an Iterator over partitions of
     it (in this case, partitions are StorageObjs). Each partition will
     have the same StorageDicts that the original StorageObj has, but
     each of them containing a chunk of its data.
 
-    ``` {#split2 caption="Data" partitioning="" of="" a="" StorageObj="" label="split2"}
+    ```python
     for so_partition in so.split():             # Split Iterator
         # Here we'll have access to each partition of the StorageObj
         for key in so_partition.sd1.iterkeys(): # Regular Iterator
