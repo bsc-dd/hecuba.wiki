@@ -15,9 +15,9 @@ implementation of Hecuba supports Python applications that store data in
 memory or in Apache Cassandra database.
 
 ![Queen Hecuba was the mother of the prophet
-Cassandra](Hecuba.jpg "fig:"){width="80pt"} ![Queen Hecuba was the
+Cassandra](Hecuba.jpg "fig:") ![Queen Hecuba was the
 mother of the prophet
-Cassandra](HecubaGenealogy.png "fig:"){width="370pt"}
+Cassandra](HecubaGenealogy.png "fig:")
 
 In this manual, we describe how to implement a Python application using
 Hecuba and which are the main features that Hecuba implements to boost
@@ -69,58 +69,53 @@ store.
         '''
 ```
 Once the classes are defined, the code of the application can
-instantiate as many objects as needed (see listing
-\[code:instantiationA\] and listing \[code:instantiationB\]).
+instantiate as many objects as needed.
 *StorageObj* implements two different constructors.\
-The first one instantiates objects that already contain persistent data
-(see listing \[code:instantiationA\]). This constructor can receive a
+The first one instantiates objects that already contain persistent data. This constructor can receive a
 string parameter, which is the identifier of the data in the data store.
 Hecuba will translate all accesses to this object into access to the
 data store.
-
+```python
     b=Book("TableName")
-
-The second constructor is to instantiate objects in memory (see listing
-\[code:instantiationB\]). This constructor does not receive any
+```
+The second constructor is to instantiate objects in memory. This constructor does not receive any
 parameter and the values assigned to this instance are kept in memory.
 Data in these memory objects can become persistent at any moment by
 using the method *make\_persistent* implemented by the *StorageObj*
-class (see listing \[code:make\_persistent\]). This method receives as
+class. This method receives as
 parameter the identifier of the data (a name) and writes into the data
 store all the data of the object that is becoming persistent. Also, the
 object is marked as persistent, and all the following readings or
 insertions of data will be performed on the data store.
-
+```python
     r=Result()
 
     r.make_persistent("OutputData")
-
-Code in listings \[code:instantiationB+make\_persistent\] and
-\[code:instantiationB2\] may look equivalent, but there is an important
+```
+The two following blocks of code may look equivalent, but there is an important
 difference. The function make\_persistent will not only try to create a
 new table in the persistent storage, it will also erase the data in it
 in case it already exists.
-
+```python
     r=Result()
     r.make_persistent("OutputData")
-
+````
+```python
     r=Result("OutputData")
-
+```
 To access or to modify the attributes in these objects, the programmer
 has to use the regular methods to access objects in Python. For example,
-listing \[code:accessA\] shows a line that reads the contents of for a
+the following code shows a line that reads the contents of for a
 particular key of dictionary *wordinfo* in object *w*, and a line that
 writes on a particular key of dictionary *result* in object *r*.
-
+```python
     line = b.lines[k1]
     r.result[k2] = count
-
-Listing \[seq\_wc\] shows the code of a sequential version of the
+```
+The following block shows the code of a sequential version of the
 wordcount application: it stores in *Result* object the number of
 occurrences of each word in *Words*.\
-
-[minipage=\[0.7\][1]{}]{} Main Code
-
+```python
     from app.book import Book
     from app.result import Result
 
@@ -153,7 +148,7 @@ class definition for Result
         '''
         @ClassField instances dict <<word:str>, instances:int>
         '''
-
+````
 The basics
 ==========
 
@@ -176,55 +171,53 @@ of the class can be empty or can contain any definition decided by the
 programmer. The format of these annotations is a Python comment with one
 line per each attribute. Each line must start with the keyword
 *@Classfield* and continue with the name of the attributes and its
-specification (see listing \[code:basicclassdef\]).
-
+specification.
+```python
     class ClassName(StorageObject):
        '''
        @ClassField attribute_name attribute_type
        '''
-
-For example, listing \[ex:basicclassdef\] shows the definition of a
+```
+For example, the following code shows the definition of a
 class containing an attribute of type integer.
-
+```python
     class MyClass(StorageObj):
        '''
        @ClassField MyAttribute_1 int
        '''
-
+````
 Those attributes that have structured types may need further
 specification. For example, to define a Python dictionary it is
 necessary to specify the type of the keys and the type of the values. In
 this case, after the attribute type field we can find the rest of the
-specifications within angular brackets (see listing
-\[code:complex\_attr\_classdef\]).
-
+specifications within angular brackets.
+```python
     class ClassName(StorageObj):
        '''
        @ClassField attribute_name attribute_type <attribute_type_specification>
        '''
-
-For example, listing \[ex:complex\_attr\_classdef\] adds a dictionary
+```
+For example, the following code adds a dictionary
 attribute: the key is of type integer and the value is of type string.
-
+```python
     class MyClass(StorageObj):
        '''
        @ClassField MyAttribute_1 int
        @ClassField MyAttribute_2 dict <int, text>
        '''
-
+```
 Each additional level required to complete a specification type can be
-added within angle brackets. For example, listing
-\[code:dict\_key\_tupleA\] adds the specification of a dictionary that
+added within angle brackets. For example, the following code adds the specification of a dictionary that
 has a key of type tuple, which is composed of an *integer* and a
 *string*, and that has a value of type *integer*.
-
+```python
     class MyClass(StorageObj):
        '''
        @ClassField MyAttribute_1 int
        @ClassField MyAttribute_2 dict <int, text>
        @ClassField MyAttribute_3 dict <<int, text>, int>
        '''
-
+```
 In the case of dictionaries, the programmer can optionally assign a name
 to each component of the dictionary (keys and values). These names can
 help to users to identify their data in the data store if they use an
