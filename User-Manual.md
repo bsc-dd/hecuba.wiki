@@ -562,7 +562,7 @@ Sequential applications
 To run a sequential application using Hecuba is really simple. Just get
 in the main Hecuba folder and execute the following command: 
 
-    ```shell
+    ```bash
     python myApp.py
     ```
 
@@ -571,7 +571,7 @@ Parallel applications {#ParallelExec}
 
 To run a parallel Hecuba application using PyCOMPSs you should execute a bash script like the following one
 
-    ```shell
+    ```bash
     #!/bin/bash
 
     export APPPATH=$HOME/appl_dir
