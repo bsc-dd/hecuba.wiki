@@ -562,16 +562,16 @@ Sequential applications
 To run a sequential application using Hecuba is really simple. Just get
 in the main Hecuba folder and execute the following command: 
 
-    ```
+   
     python myApp.py
-    ```
+   
 
 Parallel applications 
 ---------------------
 
 To run a parallel Hecuba application using PyCOMPSs you should execute a bash script like the following one:
 
-    ```
+ 
     #!/bin/bash
 
     export APPPATH=$HOME/appl_dir
@@ -580,7 +580,7 @@ To run a parallel Hecuba application using PyCOMPSs you should execute a bash sc
     --classpath=$APPPATH/storage/StorageItf.jar \
     --lang=python \
     $APPPATH/myApp.py
-    ```
+   
 
 Hecuba Configuration Parameters
 -------------------------------
@@ -632,9 +632,9 @@ Sequential application
 
 The following code shows an example of a
 sequential application, where all main Hecuba functions that the user
-can call are presented (listings \[ex:words\_attr\_classdef\] and
-\[ex:result\_attr\_classdef\] show the class files needed).
+can call are presented.
 
+    ```python
     from app.words import Words
     from app.result import Result
 
@@ -662,20 +662,21 @@ can call are presented (listings \[ex:words\_attr\_classdef\] and
             reduceTask(localResults[ind], result)
 
     from hecuba.storageobj import storageobj
-
+    ````
+    ```python
     class Words(StorageObj):
         '''
         @ClassField wordinfo dict <<position:int>,wordinfo:str>
         '''
-
-\[H\]
-
+    ```
+    ```python
     from hecuba.storageobj import storageobj
 
     class Result(StorageObj):
         '''
         @ClassField instances dict <<word:str>,instances:int>
         '''
+    ```
 
 Parallel application
 --------------------
