@@ -378,8 +378,8 @@ iteration that allows iterating on each of these partitions.
 
     ```python
     for sd_partition in so.sd.split():      # Split Iterator
-        # Here we'll have access to each partition of the StorageDict
-        for key in sd_partition.iterkeys(): # Regular Iterator
+              # Here we'll have access to each partition of the StorageDict
+    for key in sd_partition.iterkeys(): # Regular Iterator
             do_something(key)
     ```
 
@@ -387,22 +387,20 @@ iteration that allows iterating on each of these partitions.
 
 -   **Iterating over partitions**: To iterate over data in a partition,
     Hecuba implements the following iterators.
-```python
-                for key in partition:
+   ```python
+      for key in partition:
                     #here we'll have access to each of the keys of the block
-                for key in partition.iterkeys():
+      for key in partition.iterkeys():
                     #here we'll have access to each of the keys of the block
-                for key in partition.itervalues():
+      for key in partition.itervalues():
                     #here we'll have access to each of the values of the block
-                for key,value in partition.iteritems():
+      for key,value in partition.iteritems():
                     #here we'll have access to each of the keys and values of the block
     ```        
     Notice that these methods are the same that Python provides for
     iterating over dictionaries. As part of our future work, we plan to
     extend the support to iteration with the implementation of other
     Python iteration methods.
-
-                
 
 <!-- -->
 
@@ -415,9 +413,9 @@ iteration that allows iterating on each of these partitions.
     ```python
     for so_partition in so.split():             # Split Iterator
         # Here we'll have access to each partition of the StorageObj
-        for key in so_partition.sd1.iterkeys(): # Regular Iterator
+    for key in so_partition.sd1.iterkeys(): # Regular Iterator
             do_something(key)
-        for key in so_partition.sd2.iterkeys(): # Regular Iterator
+    for key in so_partition.sd2.iterkeys(): # Regular Iterator
             do_something(key)
     ```
 
