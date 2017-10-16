@@ -61,12 +61,12 @@ code that is necessary to store and to access data in a particular data
 store.
 
 ```python
-    from hecuba.storageobj import storageobj
+from hecuba.storageobj import storageobj
 
-    class Book(StorageObj):
-        '''
-        @ClassField lines dict <<line_id:int>,text:str>
-        '''
+class Book(StorageObj):
+    '''
+    @ClassField lines dict <<line_id:int>,text:str>
+    '''
 ```
 Once the classes are defined, the code of the application can
 instantiate as many objects as needed.
@@ -76,7 +76,7 @@ string parameter, which is the identifier of the data in the data store.
 Hecuba will translate all accesses to this object into access to the
 data store.
 ```python
-    b=Book("TableName")
+b=Book("TableName")
 ```
 The second constructor is to instantiate objects in memory. This constructor does not receive any
 parameter and the values assigned to this instance are kept in memory.
@@ -88,20 +88,20 @@ store all the data of the object that is becoming persistent. Also, the
 object is marked as persistent, and all the following readings or
 insertions of data will be performed on the data store.
 ```python
-    r=Result()
+r=Result()
 
-    r.make_persistent("OutputData")
+r.make_persistent("OutputData")
 ```
 The two following blocks of code may look equivalent, but there is an important
 difference. The function make\_persistent will not only try to create a
 new table in the persistent storage, it will also erase the data in it
 in case it already exists.
 ```python
-    r=Result()
-    r.make_persistent("OutputData")
+r=Result()
+r.make_persistent("OutputData")
 ````
 ```python
-    r=Result("OutputData")
+r=Result("OutputData")
 ```
 To access or to modify the attributes in these objects, the programmer
 has to use the regular methods to access objects in Python. For example,
@@ -109,46 +109,45 @@ the following code shows a line that reads the contents of for a
 particular key of dictionary *wordinfo* in object *w*, and a line that
 writes on a particular key of dictionary *result* in object *r*.
 ```python
-    line = b.lines[k1]
-    r.result[k2] = count
+line = b.lines[k1]
+r.result[k2] = count
 ```
 The following block shows the code of a sequential version of the
 wordcount application: it stores in *Result* object the number of
 occurrences of each word in *Words*.
 
 ```python
-    from app.book import Book
-    from app.result import Result
+from app.book import Book
+from app.result import Result
 
-    def wordcountTask(partition, result):
-        for line in my_book.lines.itervalues():
-            for word in line.split(' '):
-                result[word] = result[word] + 1
+def wordcountTask(partition, result):
+    for line in my_book.lines.itervalues():
+        for word in line.split(' '):
+            result[word] = result[word] + 1
 
-    if __name__ == "__main__":
-        my_book = Book('book')
-        result = Result()
-        result.make_persistent('result')
+if __name__ == "__main__":
+    my_book = Book('book')
+    result = Result()
+    result.make_persistent('result')
         
-        wordcountTask(my_book, result)
+    wordcountTask(my_book, result)
+````
 
-class definition for Book
-
-    from hecuba.storageobj import storageobj
-
-    class Book(StorageObj):
-        '''
-        @ClassField lines dict <<line_id:int>, text:str>
-        '''
-
-class definition for Result
-
-    from hecuba.storageobj import storageobj
-
-    class Result(StorageObj):
-        '''
-        @ClassField instances dict <<word:str>, instances:int>
-        '''
+```python
+from hecuba.storageobj import storageobj
+#class definition for Book
+class Book(StorageObj):
+    '''
+    @ClassField lines dict <<line_id:int>, text:str>
+    '''
+````
+```python
+from hecuba.storageobj import storageobj
+#class definition for Result
+class Result(StorageObj):
+    '''
+    @ClassField instances dict <<word:str>, instances:int>
+    '''
 ````
 The basics
 ==========
@@ -174,18 +173,18 @@ line per each attribute. Each line must start with the keyword
 *@Classfield* and continue with the name of the attributes and its
 specification.
 ```python
-    class ClassName(StorageObject):
-       '''
-       @ClassField attribute_name attribute_type
-       '''
+class ClassName(StorageObject):
+    '''
+    @ClassField attribute_name attribute_type
+    '''
 ```
 For example, the following code shows the definition of a
 class containing an attribute of type integer.
 ```python
-    class MyClass(StorageObj):
-       '''
-       @ClassField MyAttribute_1 int
-       '''
+class MyClass(StorageObj):
+    '''
+    @ClassField MyAttribute_1 int
+    '''
 ````
 Those attributes that have structured types may need further
 specification. For example, to define a Python dictionary it is
@@ -193,31 +192,31 @@ necessary to specify the type of the keys and the type of the values. In
 this case, after the attribute type field we can find the rest of the
 specifications within angular brackets.
 ```python
-    class ClassName(StorageObj):
-       '''
-       @ClassField attribute_name attribute_type <attribute_type_specification>
-       '''
+class ClassName(StorageObj):
+    '''
+    @ClassField attribute_name attribute_type <attribute_type_specification>
+    '''
 ```
 For example, the following code adds a dictionary
 attribute: the key is of type integer and the value is of type string.
 ```python
-    class MyClass(StorageObj):
-       '''
-       @ClassField MyAttribute_1 int
-       @ClassField MyAttribute_2 dict <int, text>
-       '''
+class MyClass(StorageObj):
+    '''
+    @ClassField MyAttribute_1 int
+    @ClassField MyAttribute_2 dict <int, text>
+    '''
 ```
 Each additional level required to complete a specification type can be
 added within angle brackets. For example, the following code adds the specification of a dictionary that
 has a key of type tuple, which is composed of an *integer* and a
 *string*, and that has a value of type *integer*.
 ```python
-    class MyClass(StorageObj):
-       '''
-       @ClassField MyAttribute_1 int
-       @ClassField MyAttribute_2 dict <int, text>
-       @ClassField MyAttribute_3 dict <<int, text>, int>
-       '''
+class MyClass(StorageObj):
+    '''
+    @ClassField MyAttribute_1 int
+    @ClassField MyAttribute_2 dict <int, text>
+    @ClassField MyAttribute_3 dict <<int, text>, int>
+    '''
 ```
 In the case of dictionaries, the programmer can optionally assign a name
 to each component of the dictionary (keys and values). These names can
@@ -225,13 +224,13 @@ help to users to identify their data in the data store if they use an
 external mechanism to access them (for example, some existing tool to
 access the data store). 
 ```python
-    class MyClass(StorageObj):
-       '''
-       @ClassField MyAttribute_1 int
-       @ClassField MyAttribute_2 dict <int, text>
-       @ClassField MyAttribute_3 dict <<int, text>, int>
-       @ClassField MyAttribute_4 dict <<mykey1:int, mykey2:text>, myvalue:int>
-       '''
+class MyClass(StorageObj):
+    '''
+    @ClassField MyAttribute_1 int
+    @ClassField MyAttribute_2 dict <int, text>
+    @ClassField MyAttribute_3 dict <<int, text>, int>
+    @ClassField MyAttribute_4 dict <<mykey1:int, mykey2:text>, myvalue:int>
+    '''
 ```
 Currently, Hecuba supports the following types: Integers, Floats,
 Strings, Lists, Dictionaries, Tuples.
@@ -253,18 +252,18 @@ format of the annotation is a Python comment. The line must start with
 the keyword *@TypeSpec* and continue with the name of the keys and
 values and its types.
 ```python
-    class ClassName(StorageDict):
-       '''
-       @TypeSpec <dictionary_type_specification>
-       '''
+class ClassName(StorageDict):
+    '''
+    @TypeSpec <dictionary_type_specification>
+    '''
 ```
 For example, the following code shows the definition of a
 dictionary with one key of type int and one value of type string.
 ```python
-    class MyClass(StorageDict):
-       '''
-       @TypeSpec <<int>, str>
-       '''
+class MyClass(StorageDict):
+    '''
+    @TypeSpec <<int>, str>
+    '''
 ```
 
 The programmer can optionally assign a name to each component of the
@@ -272,19 +271,19 @@ dictionary (keys and values). These names can help to users to identify
 their data in the data store if they use an external mechanism to access
 them (for example, some existing tool to access the data store).
 ```python
-    class MyClass(StorageDict):
-       '''
-       @TypeSpec <<mykey1:int>, myvalue:str>
-       '''
+class MyClass(StorageDict):
+    '''
+    @TypeSpec <<mykey1:int>, myvalue:str>
+    '''
 ```
 
 Additional keys or values can be add to a *StorageDict* class
 definition.
 ```python
-    class MyClass(StorageDict):
-       '''
-       @TypeSpec <<mykey1:int, mykey2:str>, myvalue1:int, myvalue2:int, myvalue3:str>
-       '''
+class MyClass(StorageDict):
+    '''
+    @TypeSpec <<mykey1:int, mykey2:str>, myvalue1:int, myvalue2:int, myvalue3:str>
+    '''
 ```
 Currently, Hecuba supports the following types: Integers, Floats,
 Strings, Lists, Dictionaries, Tuples.
@@ -310,11 +309,11 @@ lowest level in the namespace hierarchy (there are default values for
 the rest of the components to identify the data that the user can
 configure through environment variables, see section [Hecuba configuration parameters](https://github.com/bsc-dd/hecuba/wiki/User-Manual#Hecuba_configuration_parameters))
 ```python
-    my_new_obj1=MyClassName()
+my_new_obj1=MyClassName()
 
-    my_new_obj2=MyClassName("Table")
+my_new_obj2=MyClassName("Table")
 
-    my_new_obj3=MyClassName("Keyspace.Table")
+my_new_obj3=MyClassName("Keyspace.Table")
 ```
 
 From the point of view of the programmers, both objects with persistent
@@ -326,24 +325,23 @@ may be solved without accessing the data store because Hecuba implements
 a cache to keep recently used persistent data and thus, save accesses to
 the data store.
 ```python
-    o1=MySOClass()               # instantiation of an object without persistent data
-    o1.MySOClassDict[0]=1        # access to a regular Python object in memory
-    value1=o2.MySOClassDict[0]   # access to the data store to retrieve the data
-    value2=o2.MySOClassDict[0]   # access to Hecuba cache in memory
-    o2=MySOClass("Table")        # instantiation of an object with persistent data
-    o2.MyAttribute=2             # saved to Hecuba cache in memory, to be stored in the
-                                 # database later
+o1=MySOClass()               # instantiation of an object without persistent data
+o1.MySOClassDict[0]=1        # access to a regular Python object in memory
+value1=o2.MySOClassDict[0]   # access to the data store to retrieve the data
+value2=o2.MySOClassDict[0]   # access to Hecuba cache in memory
+o2=MySOClass("Table")        # instantiation of an object with persistent data
+o2.MyAttribute=2             # saved to Hecuba cache in memory, to be stored in the database later
 ```
 For a simpler interface, *StorageDict*s can also be instanciated without
 a class inheriting from them. In that case, the type specification will
 need to be given as parameters of the initialization method.
 ```python
-    my_storageDict = StorageDict("SD", [('key', 'int')],[('value', 'str')])
+my_storageDict = StorageDict("SD", [('key', 'int')],[('value', 'str')])
 ```
 In case that the *StorageDict* needs to be initialized without
 persistence, the name field has to be set as None.
 ```python
-    my_storageDict = StorageDict(None, [('key', 'int')],[('value', 'str')])
+my_storageDict = StorageDict(None, [('key', 'int')],[('value', 'str')])
 ```
 
 Methods for Iterating 
@@ -376,26 +374,26 @@ iteration that allows iterating on each of these partitions.
     consider data location as a factor when taking task assignment
     decisions.
 
-    ```python
-    for sd_partition in so.sd.split():      # Split Iterator
-              # Here we'll have access to each partition of the StorageDict
-    for key in sd_partition.iterkeys(): # Regular Iterator
-            do_something(key)
-    ```
+```python
+for sd_partition in so.sd.split():      # Split Iterator
+    # Here we'll have access to each partition of the StorageDict
+for key in sd_partition.iterkeys(): # Regular Iterator
+    do_something(key)
+```
 
 -   **Iterating over partitions**: To iterate over data in a partition,
     Hecuba implements the following iterators.
 
-    ```python
-      for key in partition:
-            #here we'll have access to each of the keys of the block
-      for key in partition.iterkeys():
-            #here we'll have access to each of the keys of the block
-      for key in partition.itervalues():
-            #here we'll have access to each of the values of the block
-      for key,value in partition.iteritems():
-            #here we'll have access to each of the keys and values of the block
-    ````
+```python
+for key in partition:
+    #here we'll have access to each of the keys of the block
+for key in partition.iterkeys():
+    #here we'll have access to each of the keys of the block
+for key in partition.itervalues():
+    #here we'll have access to each of the values of the block
+for key,value in partition.iteritems():
+    #here we'll have access to each of the keys and values of the block
+````
     Notice that these methods are the same that Python provides for
     iterating over dictionaries. As part of our future work, we plan to
     extend the support to iteration with the implementation of other
@@ -407,14 +405,14 @@ iteration that allows iterating on each of these partitions.
     have the same StorageDicts that the original StorageObj has, but
     each of them containing a chunk of its data.
 
-    ```python
-    for so_partition in so.split():         # Split Iterator
-        # Here we'll have access to each partition of the StorageObj
-    for key in so_partition.sd1.iterkeys(): # Regular Iterator
-            do_something(key)
-    for key in so_partition.sd2.iterkeys(): # Regular Iterator
-            do_something(key)
-    ```
+```python
+for so_partition in so.split():         # Split Iterator
+    # Here we'll have access to each partition of the StorageObj
+for key in so_partition.sd1.iterkeys(): # Regular Iterator
+    do_something(key)
+for key in so_partition.sd2.iterkeys(): # Regular Iterator
+    do_something(key)
+```
 
 
 Deleting data from the data store
@@ -424,10 +422,10 @@ In order to delete a *StorageObj* or a *StorageDict* from the data
 store, Hecuba provides the method *del_persistent*. This method deletes
 all data and meta-data associated to the specified object.
 
-    ```python
-    o1.o1dict.del_persistent()
-    o1.del_persistent()
-    ```
+```python
+o1.o1dict.del_persistent()
+o1.del_persistent()
+```
 
 Hecuba Deployment
 =================
@@ -472,8 +470,8 @@ exports an interface to implement some optimizations regarding the data
 storage that for example can be used to enhance data locality. Here we
 only introduce the main features implemented by Hecuba to interact with
 COMPSs and, in particular, with the Python binding (from now on,
-PyCOMPSs); more Documentation about this can be found in the COMPSs
-Manual ([PyCOMPSs Manual]http://compss.bsc.es/releases/compss/latest/docs/COMPSs\_User\_Manual\_App\_Development.pdf).
+PyCOMPSs); more Documentation about this can be found in the [COMPSs
+Manual](http://compss.bsc.es/releases/compss/latest/docs/COMPSs\_User\_Manual\_App\_Development.pdf).
 
 Tasks in PyCOMPSs
 -----------------
@@ -488,17 +486,17 @@ PyCOMPSs. As a parameter of the task, the user must specify the type of
 data returned (if any). In this case, partialResult is a Python
 dictionary.
 
-    ```python
-    @task(returns = dict)
-    def wordcountTask(partition):
-        partialResult = {}
-        for word in partition.itervalues():
-            if word not in partialResult:
-                partialResult[word] = 1
-            else:
-                partialResult[word] = partialResult[word] + 1
-        return partialResult
-    ```
+```python
+@task(returns = dict)
+def wordcountTask(partition):
+    partialResult = {}
+    for word in partition.itervalues():
+        if word not in partialResult:
+            partialResult[word] = 1
+        else:
+            partialResult[word] = partialResult[word] + 1
+    return partialResult
+```
 
 Data Locality using PyCOMPSs
 ----------------------------
@@ -634,95 +632,96 @@ The following code shows an example of a
 sequential application, where all main Hecuba functions that the user
 can call are presented.
 
-    ```python
-    from app.words import Words
-    from app.result import Result
+```python
+from app.words import Words
+from app.result import Result
 
-    def wordcountTask(block):
-        partialResult = {}
-        for words in block.itervalues():
-            parsedWords = words.split(',')
-            for word in parsedWords:
-                partialResult[word] = partialResult.get(word, 0) + 1
+def wordcountTask(block):
+    partialResult = {}
+    for words in block.itervalues():
+        parsedWords = words.split(',')
+        for word in parsedWords:
+            partialResult[word] = partialResult.get(word, 0) + 1
         return partialResult
 
-    def reduceTask(localResults):
-        for word, instances in localResults.iteritems():
-            result[word] = result[word] + instances
+def reduceTask(localResults):
+    for word, instances in localResults.iteritems():
+        result[word] = result[word] + instances
 
+if __name__ == "__main__":
+    words = Words('words')
+    result = Result('result')
 
-    if __name__ == "__main__":
-        words = Words('words')
-        result = Result('result')
+    localResults = {}
+    for ind, block in enumerate(words.wordinfo.split()):
+        localResults[ind] = wordcountTask(block)
+        reduceTask(localResults[ind], result)
 
-        localResults = {}
-        for ind, block in enumerate(words.wordinfo.split()):
-            localResults[ind] = wordcountTask(block)
-            reduceTask(localResults[ind], result)
+````
+```python
+from hecuba.storageobj import storageobj
+   
+class Words(StorageObj):
+    '''
+    @ClassField wordinfo dict <<position:int>,wordinfo:str>
+    '''
+```
 
-    from hecuba.storageobj import storageobj
-    ````
+```python
+from hecuba.storageobj import storageobj
 
-    ```python
-    class Words(StorageObj):
-        '''
-        @ClassField wordinfo dict <<position:int>,wordinfo:str>
-        '''
-    ```
-
-    ```python
-    from hecuba.storageobj import storageobj
-
-    class Result(StorageObj):
-        '''
-        @ClassField instances dict <<word:str>,instances:int>
-        '''
-    ```
+class Result(StorageObj):
+    '''
+    @ClassField instances dict <<word:str>,instances:int>
+    '''
+```
 
 Parallel application
 --------------------
 
 The following code shows a parallel version of the application shown in section [Sequential application](https://github.com/bsc-dd/hecuba#Sequential_application) using PyCOMPSs
 
-    ```python
-    from app.words import Words
-    from app.result import Result
-    from pycompss.api.task import task
+```python
+from app.words import Words
+from app.result import Result
+from pycompss.api.task import task
 
-    @task(returns = dict)
-    def wordcountTask(block):
-        partialResult = {}
-        for words in block.itervalues():
-            parsedWords = words.split(',')
-            for word in parsedWords:
-                partialResult[word] = partialResult.get(word, 0) + 1
-        return partialResult
+@task(returns = dict)
+def wordcountTask(block):
+    partialResult = {}
+    for words in block.itervalues():
+        parsedWords = words.split(',')
+        for word in parsedWords:
+            partialResult[word] = partialResult.get(word, 0) + 1
+    return partialResult
 
-    @task()
-    def reduceTask(localResults):
-        for word, instances in localResults.iteritems():
-            result[word] = result[word] + instances
+@task()
+def reduceTask(localResults):
+    for word, instances in localResults.iteritems():
+        result[word] = result[word] + instances
 
-    if __name__ == "__main__":
-        words = Words('words')
-        result = Result('result')
+if __name__ == "__main__":
+    words = Words('words')
+    result = Result('result')
 
-        localResults = {}
-        for ind, block in enumerate(words.wordinfo.split()):
-            localResults[ind] = wordcountTask(block)
-            reduceTask(localResults[ind], result)
+    localResults = {}
+    for ind, block in enumerate(words.wordinfo.split()):
+        localResults[ind] = wordcountTask(block)
+        reduceTask(localResults[ind], result)
+````
+```python
+from hecuba.storageobj import storageobj
 
-    from hecuba.storageobj import storageobj
+class Words(StorageObj):
+    '''
+    @ClassField wordinfo dict <<position:int>,wordinfo:str>
+    '''
+````
+```python
+from hecuba.storageobj import storageobj
 
-    class Words(StorageObj):
-        '''
-        @ClassField wordinfo dict <<position:int>,wordinfo:str>
-        '''
-
-    from hecuba.storageobj import storageobj
-
-    class Result(StorageObj):
-        '''
-        @ClassField instances dict <<word:str>,instances:int>
-        '''
-    ````
+class Result(StorageObj):
+    '''
+    @ClassField instances dict <<word:str>,instances:int>
+    '''
+````
