@@ -61,7 +61,7 @@ code that is necessary to store and to access data in a particular data
 store.
 
 ```python
-from hecuba.storageobj import storageobj
+from hecuba import StorageObj
 
 class Book(StorageObj):
     '''
@@ -134,7 +134,7 @@ if __name__ == "__main__":
 ````
 
 ```python
-from hecuba.storageobj import storageobj
+from hecuba import StorageObj
 #class definition for Book
 class Book(StorageObj):
     '''
@@ -142,7 +142,7 @@ class Book(StorageObj):
     '''
 ````
 ```python
-from hecuba.storageobj import storageobj
+from hecuba  import StorageObj
 #class definition for Result
 class Result(StorageObj):
     '''
