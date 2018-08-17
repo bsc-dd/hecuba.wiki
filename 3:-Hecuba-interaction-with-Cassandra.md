@@ -7,9 +7,12 @@ The size should be defined as an environment variable by doing `export MAX_CACHE
 
 The underlying mechanism to write the data to Cassandra can be configured with a couple of variables:
 * `WRITE_BUFFER_SIZE`: Maximum number of objects <key, value> held in memory pending to be written.
-* `WRITE_CALLBACKS_NUMBER`: Maximum number of threads achieved when writing the data to Cassandra. 
+* `WRITE_CALLBACKS_NUMBER`: Maximum number of callbacks chains managed by Hecuba when writing to Cassandra. Useful to distribute the work among different I/O threads.
+* `WRITE_IO_THREADS`: Maximum number of threads used by the client driver to send the data to Cassandra. 
+* `WRITE_LOW_WATERMARK`: Low watermark for pending requests in the driver's memory.
+* `WRITE_HIGH_WATERMARK`: High watermark for pending requests in the driver's memory. 
 
-When the writing buffer holds `WRITE_BUFFER_SIZE` elements the inserts become blocking operations.
+When the writing buffer holds `WRITE_BUFFER_SIZE` elements, the inserts become blocking operations.
 
 
 ### Coherence with Cassandra
