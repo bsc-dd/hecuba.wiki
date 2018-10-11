@@ -288,31 +288,6 @@ class MyClass(StorageDict):
 Currently, Hecuba supports the following types: Integers, Floats,
 Strings, Lists, Dictionaries, Tuples.
 
-### Storage Set
-
-The Storage Set is the class that contains all the persistent storage functionalities for sets. As it has already been explained in the previous section, the programmers need to define the classes for the objects stored through Hecuba. In order to give python sets the possibility to be stored persistently, the only particularity of these definitions compared to a regular Python class is that they have to inherit from the StorageSet class and that they have to contain the annotation describing the type of the values. The format of the annotation is a Python comment. The line must start with the keyword @TypeSpec and continue with the type of the set.
-```python
-class ClassName(StorageSet):
-    '''
-    @TypeSpec set_type_specification
-    '''
-```
-For example, the following code shows the definition of a set of integers:
-```python
-class MyClass(StorageSet):
-    '''
-    @TypeSpec int
-    '''
-```
-The StorageSet can also contain tuples, for example, the following code shows the definition of a set of a tuple of string and two integers:
-```python
-class MyClass(StorageSet):
-    '''
-    @TypeSpec <str, int, int>
-    '''
-```
-Currently, the StorageSet class supports the following types: Integers, Floats, Strings, Tuples.
-
 Instantiation and access
 ------------------------
 
