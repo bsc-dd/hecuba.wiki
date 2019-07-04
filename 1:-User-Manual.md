@@ -188,7 +188,7 @@ Supported Data Types and Collections
 
 * `dict`.
 * `set` Subject to restrictions, supported only by StorageDict (development underway).
-* `list` to goup a set of values for a given key in a StorageDict. E.g. `dict[0] = [1,2,3]`.
+* `list` to group a set of values for a given key in a StorageDict. E.g. `dict[0] = [1,2,3]`.
 
 
 Hecuba Data Classes
@@ -346,7 +346,7 @@ my_data["2", 2] = {1, 2, 3}
 my_data["2", 2].remove(2)
 other_data = DictWithSet("my_app.other_data")
 other_data["2", 2] = my_data["2", 2].union(my_data["1", 1])
-for key, set_value in other_data.iteritems():
+for key, set_value in other_data.items():
     if not set_value.contains(2):
         other_data[key].add(2)
 ```
@@ -477,10 +477,10 @@ for key in partition.keys():
     #here we'll have access to each of the keys of the block
 for key in partition.values():
     #here we'll have access to each of the values of the block
-for key,value in partition.iteritems():
+for key,value in partition.items():
     #here we'll have access to each of the keys and values of the block
 ```
-    Notice that these methods are the same that Python provides for
+    Note that these methods are the same that Python provides for
     iterating over dictionaries.
 
 -   **Iterating over *StorageObjs***: Similar to iterating over
