@@ -498,6 +498,15 @@ for key in so_partition.sd2.keys(): # Regular Iterator
     do_something(key)
 ```
 
+-   **Iterating over *StorageNumpy***: Different from the other iterating methods. This time, we use the np_split method. We need to pass a tuple of two ints to determine the block size (just two dimensions supported so far). This will create an iterator over partitions of the original Numpy.
+
+```python
+bn, bm = (100, 5)
+x = np.arange(100).reshape(10, -1)
+data = StorageNumpy(input_array=x, name="test_array")
+for chunk in data.np_split(block_size=(bn, bm)):
+    print(chunk.shape)    # this will be (bn, bm)
+```
 
 Deleting data from the data store
 ---------------------------------
