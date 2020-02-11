@@ -1,7 +1,7 @@
 ![image](HecubaLogo.png)
 
 
-Data-driven Scientific computing research line\
+Data-driven Scientific Computing research line\
 Barcelona Supercomputing Center (CNS)
 
 ![image](BSC_Logo.jpg)
