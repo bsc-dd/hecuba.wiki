@@ -1,7 +1,7 @@
 ![image](HecubaLogo.png)
 
 
-Autonomic Systems and e-Business Platforms group\
+Data-driven Scientific computing research line\
 Barcelona Supercomputing Center (CNS)
 
 ![image](BSC_Logo.jpg)
