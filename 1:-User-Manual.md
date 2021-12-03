@@ -347,7 +347,7 @@ my_data["2", 2].remove(2)
 other_data = DictWithSet("my_app.other_data")
 other_data["2", 2] = my_data["2", 2].union(my_data["1", 1])
 for key, set_value in other_data.items():
-    if not set_value.contains(2):
+    if not 2 in set_value:
         other_data[key].add(2)
 ```
 
