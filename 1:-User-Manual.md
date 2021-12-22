@@ -243,7 +243,7 @@ attribute: the key is of type `Integer` and the value a `str`.
 class MyClass(StorageObj):
     '''
     @ClassField MyAttribute_1 int
-    @ClassField MyAttribute_2 dict <int, str>
+    @ClassField MyAttribute_2 dict <<int>, str>
     '''
 ```
 
@@ -256,7 +256,7 @@ has a key of type tuple, which is composed of an `Integer` and a
 class MyClass(StorageObj):
     '''
     @ClassField MyAttribute_1 int
-    @ClassField MyAttribute_2 dict <int, str>
+    @ClassField MyAttribute_2 dict <<int>, str>
     @ClassField MyAttribute_3 dict <<int, str>, int>
     '''
 ```
@@ -271,7 +271,7 @@ of a dictionary or when exploring the persistent data with external tools.
 class MyClass(StorageObj):
     '''
     @ClassField MyAttribute_1 int
-    @ClassField MyAttribute_2 dict <int, str>
+    @ClassField MyAttribute_2 dict <<int>, str>
     @ClassField MyAttribute_3 dict <<int, str>, int>
     @ClassField MyAttribute_4 dict <<mykey1:int, mykey2:str>, myvalue:int>
     '''
