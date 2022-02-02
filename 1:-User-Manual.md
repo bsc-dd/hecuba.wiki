@@ -11,7 +11,7 @@ Introduction
 Hecuba is a set of tools and interfaces that implement a simple and
 efficient access to data stores for big data applications. The current
 implementation of Hecuba supports Python applications that store data in
-memory, Apache Cassandra or ScyllaDB databases.
+memory or Apache Cassandra databases.
 
 ![Queen Hecuba was the mother of the prophet
 Cassandra](Hecuba.jpg "fig:") ![Queen Hecuba was the
@@ -39,13 +39,13 @@ code at runtime into the proper code, according to the backing storage
 used in each scenario.
 
 The current implementation of Hecuba handles in-memory objects, 
-or persistent data storage provided by either ScyllaDB
-or Apache Casssandra databases. This chapter guides how to create 
+or persistent data storage provided by Apache Casssandra databases. This chapter guides how to create 
 a Python application that uses Hecuba object abstractions to handle data persistence.
 
 We will start by defining a set of classes that represent the persistent data.
 The user must inherit from one of the main abstractions provided by Hecuba, thus,
-a *StorageObj* or a *StorageDict*.
+a *StorageObj* or a *StorageDict*. Programmers can also use *StorageNumpy* Hecuba class
+to instantiate persistent numpy ndarrays.
 
 The StorabeObj allows the user to define persistent attributes, accessed with
 the python object protocol. On the other hand, the StorageDict behaves 
@@ -163,11 +163,11 @@ The basics
 ==========
 
 In this chapter we describe in detail the interface provided by the 
-*StorageObj* and *StorageDict*. We also illustrate how the supported 
+Hecuba. We also illustrate how the supported 
 data types and operations can be applied.
 
 Supported Data Types and Collections
--------------------
+------------------------------------
 
 
 ### Immutable types supported:
@@ -328,10 +328,10 @@ class MyClass(StorageDict):
 
 
 
-#### Sets inside a StorageDict
+#### Distributed sets inside a StorageDict
 
 
-The usage of sets is a bit restricted. When they a set is used in a StorageDict, the persistent object cannot have more attributes than a single set. The set contains all the persistent storage funcionalities for sets, for example:
+The usage of distributed sets is a bit restricted. When they a set is used in a StorageDict, the persistent object cannot have more attributes than a single set. The set contains all the persistent storage funcionalities for sets, for example:
 
 ```python
 from hecuba import StorageDict
@@ -483,8 +483,13 @@ If the identifier is already used in the data store, then Hecuba checks if the s
 Synchronizing with data store
 -----------------------------
 
-WORK IN PROGRESS
+Hecuba implements some optimizations in the interaction with the database as caching and prefetching. This means that, even an object is defined to be persistent, its contents may be in memory. More over, it implements asynchronous writes to allow overlapping a computing phase of the application with the access to the data store and to reduce the number of interactions with the data store. That is, it is possible that during some time the persistent content of an object may be only in memory. The programmer can force at any moment the actual sending of the data to the data store using the *sync()* method. Notice that when a persistent object is deallocated (by the garbage collector), the sync method is automatically called, so before the process ends the data is guarantee to be coherently stored in the database. 
 
+```python
+o1 = MyClass("myname")
+o1.myattr = 4
+o1.sync()    # this method guarantees that data is stored in the database so if other process instantiates it will access the data up to date
+```
 
 Methods for Iterating 
 ---------------------
