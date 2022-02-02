@@ -383,14 +383,13 @@ my_dict[0].my_obj = obj1
 
 ### Storage Numpy
 
-With the *StorageNumpy* class programmers can instantiate numpy ndarrays that eventually can be persisted. Using the StorageNumpy class there is no need to define any additional class, the user can use this Hecuba class directly in the code to instantiate numpys ndarrays. The shape of the array in inferred from the data assigned. Programmers can instantiate volatile numpy ndarrays and make them persistent later or can instantiate persistent numpy ndarrays. To facilitate the initialization of a numpy ndarray, Hecuba allows to pass the initial numpy values as parameter to the numpy constructor. The following fragment of code shows the different options to instantiate a StorageNumpy:
+With the *StorageNumpy* class programmers can instantiate numpy ndarrays that eventually can be persisted. Using the StorageNumpy class there is no need to define any additional class, the user can use this Hecuba class directly in the code to instantiate numpys ndarrays. The shape of the array in inferred from the data assigned. Programmers can instantiate volatile numpy ndarrays and make them persistent later or can instantiate persistent numpy ndarrays. The initial value for the StorageNumpy must be passed as a parameter of the constructor.The following fragment of code shows the different options to instantiate a StorageNumpy:
 
 ```python
 from hecuba import StorageNumpy
 import numpy as np
-n=StorageNumpy() # n is a volatile StorageNumpy
-n=StorageNumpy("persistent_np") # n is a persistent StorageNumpy
-n=StorageNumpy(np.arange(10).reshape(2,5), "persistent_and_init") # n is a persistent StorageNumpy with initial values
+n = StorageNumpy(np.arange(10).reshape(2,5))                  # n is a volatile StorageNumpy
+n = StorageNumpy(np.arange(10).reshape(2,5), "persistent)     # n is a persistent StorageNumpy
 ```
  
 Once instantiated, the programmer can user the functions of the numpy library to manipulate the StorageNumpys. Hecuba retrieves from disk (if needed) the values of the numpy ndarrays:
