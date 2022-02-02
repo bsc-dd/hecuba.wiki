@@ -380,15 +380,47 @@ obj1.a = 2
 obj1.b = "hello"
 my_dict[0].my_obj = obj1
 ```
-Hecuba provides two different constructors to instantiate classes that
+
+### Storage Numpy
+
+With the *StorageNumpy* class programmers can instantiate numpy ndarrays that eventually can be persisted. Using the StorageNumpy class there is no need to define any additional class, the user can use this Hecuba class directly in the code to instantiate numpys ndarrays. The shape of the array in inferred from the data assigned. Programmers can instantiate volatile numpy ndarrays and make them persistent later or can instantiate persistent numpy ndarrays. To facilitate the initialization of a numpy ndarray, Hecuba allows to pass the initial numpy values as parameter to the numpy constructor. The following fragment of code shows the different options to instantiate a StorageNumpy:
+
+```python
+from hecuba import StorageNumpy
+import numpy as np
+n=StorageNumpy() # n is a volatile StorageNumpy
+n=StorageNumpy("persistent_np") # n is a persistent StorageNumpy
+n=StorageNumpy(np.arange(10).reshape(2,5), "persistent_and_init") # n is a persistent StorageNumpy with initial values
+```
+ 
+Once instantiated, the programmer can user the functions of the numpy library to manipulate the StorageNumpys. Hecuba retrieves from disk (if needed) the values of the numpy ndarrays:
+
+```python
+from hecuba import StorageNumpy
+import numpy as np
+A=StorageNumpy(np.arange(10).reshape(2,5), "matrixA")
+B=StorageNumpy(np.arange(10).reshape(5,2), "matrixB")
+res=np.dot(A,B) #res is a voltile StorageNumpy that programmers can persist if needed
+```
+
+Persistent StorageNumpy are store distributed in the database. They are splitted in blocks, transparently to the programmer. Hecuba assigns to each block an identifier that will act as the key of the block and will decide which node holds it.
+ 
+Hecuba Classes instantiation
+----------------------------
+
+Hecuba provides two different constructors to instantiate *StorageNumpy*s and classes that
 inherit from *StorageObj*s and *StorageDict*s. The first one is to instantiate new objects that have
 no persistent data associated, and data will be kept in-memory until the instance method *make\_persistent* is called.
 
 The second constructor is to instantiate objects that will make use of the persistent storage.
 In this case, the constructor receives a string as the parameter, which is the
-identifier of the data inside the data store (Hecuba checks if there
-already exists persistent data with that identifier, and if it doesn’t
-exist Hecuba creates it). Hecuba allows to deal with hierarchical
+identifier of the data inside the data store. Hecuba checks if there
+already exists some persistent data with that identifier, and if it doesn’t
+exist Hecuba creates it. 
+
+If the identifier is already used in the data store, then Hecuba checks if the schema of that existing object matches with the object that the programmer is trying to instantiate. If this is the case, Hecuba assumes that the programmer wants to get access to that object and completes the instantiation: any access will be performed on the existing object. If the schema does not match, the user code will fail with an exception. 
+
+Hecuba allows to deal with hierarchical
 namespaces and to specify several levels of the hierarchy with just one
 identifier. For example, directory name and file name, in the case of
 file systems, or keyspace name and table name, in the case of Apache
@@ -399,20 +431,27 @@ lowest level in the namespace hierarchy (there are default values for
 the rest of the components to identify the data that the user can
 configure through environment variables, see section [Hecuba configuration parameters](https://github.com/bsc-dd/hecuba/wiki/User-Manual#Hecuba_configuration_parameters))
 
-
-
 ```python
-o1=MyClassName()
+o1=MyClassName() # o1 is a volatile object
 
-o2=MyClassName("Table")
+o2=MyClassName("Table") # o2 is a persistent object: the name of the table is "Table" and the keyspace is the default name used in this execution
 
-o3=MyClassName("Keyspace.Table")
+o3=MyClassName("Keyspace.Table") # o3 is a persistent object: the name of the table is "Table" and the name of the keyspace is "Keyspace"
+
 ```
+
+It is also possible to use the static method *get\_by\_alias* to instantiate an already existing persistent object.
+```python
+o4=MyClassName.get_by_alias("Keyspace.Table")
+```
+
+Access to Hecuba objects
+-------------------------
 
 From the point of view of the programmers, both objects with persistent
 data and objects without persistent data are accessed in the same way:
 like regular Python objects. However, Hecuba intercepts all accesses to
-a *StorageObj* or a *StorageDict* and executes the suitable code to
+a Hecuba object and executes the suitable code to
 refer to the involved data. Notice that some accesses to persistent data
 may be solved without accessing the data store because Hecuba implements
 a cache to keep recently used persistent data and thus, save accesses to
@@ -420,13 +459,30 @@ the data store.
 
 ```python
 o1=MySOClass()               # instantiation of an object without persistent data
-o1.MySOClassDict[0]=1        # access to a regular Python object in memory
-value1=o2.MySOClassDict[0]   # access to the data store to retrieve the data
-value2=o2.MySOClassDict[0]   # access to Hecuba cache in memory
+o1.dict_attr[0]=1            # access to a regular Python object in memory
+value1=o1.dict_attr[0]       # access to the data store to retrieve the data
+value2=o1.dict_attr[0]       # access to Hecuba cache in memory
 o2=MySOClass("Table")        # instantiation of persistent object
-o2.MyAttribute=2             # saved to Hecuba cache in memory, to be stored in the database later
+o2.dict_attr[0]=2            # saved to Hecuba cache in memory, to be stored in the database later
 ```
 
+Making volatile data persistent
+-------------------------------
+
+All Hecuba volatile objects can become persistent at any point. The programmer only needs to use the *make_persistent* method passing as parameter which will be the identifier of the object in the data store. If the volatile object already contains data, all the data is eventually sent to the data store. And from this point on, all the modifications on the object will be considered to be persistent.
+
+```python
+o1 = MyObj()
+o1.a = 2
+o1.b = "hello"
+o1.make_persistent("myksp.mytable")
+```
+If the identifier is already used in the data store, then Hecuba checks if the schema of that existing object matches with the object that the programmer is trying to persist. If this is the case, then the persisting operation concludes successfully and the data is sent to the data store. If the schema does not match, then the code of the user fails with an exception.
+
+Synchronizing with data store
+-----------------------------
+
+WORK IN PROGRESS
 
 
 Methods for Iterating 
@@ -511,7 +567,7 @@ for chunk in data.np_split(block_size=(bn, bm)):
 Deleting data from the data store
 ---------------------------------
 
-In order to delete a *StorageObj* or a *StorageDict* from the data
+In order to delete a persistent object from the data
 store, Hecuba provides the method *del_persistent*. This method deletes
 all data and meta-data associated to the specified object.
 
