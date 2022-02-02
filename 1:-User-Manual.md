@@ -442,7 +442,9 @@ o3=MyClassName("Keyspace.Table") # o3 is a persistent object: the name of the ta
 It is also possible to use the static method *get\_by\_alias* to instantiate an already existing persistent object.
 ```python
 o4=MyClassName.get_by_alias("Keyspace.Table")
+
 ```
+Notice that Hecuba registers the schema of the user defined classes and thus, it is not possible to reuse those class names for a different class definition. The access code to an instance of such a redefined class will fail due to schema mismatch.
 
 Access to Hecuba objects
 -------------------------
