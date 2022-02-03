@@ -11,12 +11,7 @@ Introduction
 Hecuba is a set of tools and interfaces that implement a simple and
 efficient access to data stores for big data applications. The current
 implementation of Hecuba supports Python applications that store data in
-memory or Apache Cassandra databases.
-
-![Queen Hecuba was the mother of the prophet
-Cassandra](Hecuba.jpg "fig:") ![Queen Hecuba was the
-mother of the prophet
-Cassandra](HecubaGenealogy.png "fig:")
+memory or Apache Cassandra databases. 
 
 In this manual, we describe how to implement a Python application using
 Hecuba and which are the main features that Hecuba implements to boost
@@ -27,6 +22,8 @@ memory and Hecuba translates this code at runtime to access the
 underlying storage system. Also, Hecuba implements some optimizations to
 favor data locality and to reduce the number of interactions with the
 backing storage and thus, to speedup the accesses to data.
+
+[Where does the Hecuba name come from?] (<https://github.com/bsc-dd/hecuba/wiki/WhyTheName>)
 
 Hecuba applications at a glance
 ===============================
