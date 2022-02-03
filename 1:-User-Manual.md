@@ -1,6 +1,4 @@
-![image](HecubaLogoSmall.png)
-
-![image](BSC_Logo.jpg)
+![image](HecubaLogoSmall.png) ![image](BSC_Logo.jpg)
 
 [Data-driven Scientific Computing research line](<https://bsc.es/research-development/research-areas/big-data/data-driven-scientific-computing>)
 
