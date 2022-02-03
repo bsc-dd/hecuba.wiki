@@ -533,7 +533,6 @@ for key,value in partition.items():
     Note that these methods are the same that Python provides for
     iterating over dictionaries.
 
--   **Iterating over *StorageNumpy***: 
 
 
 Deleting data from the data store
