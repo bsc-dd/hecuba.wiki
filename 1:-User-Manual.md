@@ -1,20 +1,13 @@
-![image](HecubaLogo.png)
-
-
-Data-driven Scientific Computing research line\
-Barcelona Supercomputing Center (CNS)
+![image](HecubaLogoSmall.png)
 
 ![image](BSC_Logo.jpg)
 
+[Data-driven Scientific Computing research line](<https://bsc.es/research-development/research-areas/big-data/data-driven-scientific-computing>)\
+
 Introduction
 ============
-Hecuba is a set of tools and interfaces that implement a simple and
-efficient access to data stores for big data applications. The current
-implementation of Hecuba supports Python applications that store data in
-memory or Apache Cassandra databases. 
-
 In this manual, we describe how to implement a Python application using
-Hecuba and which are the main features that Hecuba implements to boost
+[Hecuba](<https://github.com/bsc-dd/hecuba/wiki>) and which are the main features that Hecuba implements to boost
 the performance of an application using Cassandra. Hecuba developers can
 improve their productivity as Hecuba implements all the necessary code
 to access the data. Thus, applications can access data as if it was in
@@ -22,8 +15,6 @@ memory and Hecuba translates this code at runtime to access the
 underlying storage system. Also, Hecuba implements some optimizations to
 favor data locality and to reduce the number of interactions with the
 backing storage and thus, to speedup the accesses to data.
-
-[Where does the Hecuba name come from?](<https://github.com/bsc-dd/hecuba/wiki/Why-the-name%3F>)
 
 Hecuba applications at a glance
 ===============================
