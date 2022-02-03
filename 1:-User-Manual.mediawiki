@@ -498,12 +498,14 @@ In order to support data partitioning, Hecuba classes implement the
 method *split*. This method returns an iterator of partitions, where
 each partition is a part of the base object.
 
-Partitiong of a dataset was introduced to support the implementation of data-driven distributed
+Partitionig of a dataset was introduced to support the implementation of data-driven distributed
 applications: developers can define parallel tasks each of them working
 on one of these chunks of data. Hecuba supports an additional level of
 iteration that allows iterating over each of these partitions (see Figure 1).
 
 ![Methods for iterating.](HecubaIterators.png)
+
+
 
 -   **Iterating over *StorageDicts***: The *split* method implemented by the *StorageDict* returns an iterator over
     partitions of it. The current criteria to create the partitions
@@ -523,9 +525,9 @@ iteration that allows iterating over each of these partitions (see Figure 1).
     decisions.
 
 ```python
-for sd_partition in so.sd.split():      # Split Iterator
+for sd_partition in so.sd.split():      # Iterator on blocks
     # Here we'll have access to each partition of the StorageDict
-for key in sd_partition.keys(): # Regular Iterator
+for key in sd_partition.keys():         # Iterator on elements of a block
     do_something(key)
 ```
 
@@ -544,21 +546,6 @@ for key,value in partition.items():
 ```
     Note that these methods are the same that Python provides for
     iterating over dictionaries.
-
--   **Iterating over *StorageObjs***: Similar to iterating over
-    StorageDicts, we can use the method *split* for a StorageObj. This will create an Iterator over partitions of
-    it (in this case, partitions are StorageObjs). Each partition will
-    have the same StorageDicts that the original StorageObj has, but
-    each of them containing a chunk of its data.
-
-```python
-for so_partition in so.split():         # Split Iterator
-    # Here we'll have access to each partition of the StorageObj
-for key in so_partition.sd1.keys(): # Regular Iterator
-    do_something(key)
-for key in so_partition.sd2.keys(): # Regular Iterator
-    do_something(key)
-```
 
 -   **Iterating over *StorageNumpy***: Different from the other iterating methods. This time, we use the np_split method. We need to pass a tuple of two ints to determine the block size (just two dimensions supported so far). This will create an iterator over partitions of the original Numpy.
 
