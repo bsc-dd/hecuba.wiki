@@ -480,33 +480,34 @@ Methods for Iterating
 
 In order to support data partitioning, Hecuba classes implement the
 method *split*. This method returns an iterator of partitions, where
-each partition is a part of the base object.
+each partition is a new object of the same class containing just a part of the base object.
 
-Partitionig of a dataset was introduced to support the implementation of data-driven distributed
+Partitioning of a dataset was introduced to support the implementation of data-driven distributed
 applications: developers can define parallel tasks each of them working
 on one of these chunks of data. Hecuba supports an additional level of
-iteration that allows iterating over each of these partitions (see Figure 1).
+iteration that allows iterating over each of these partitions.
 
 ![Methods for iterating.](HecubaIterators.png)
 
+The current implementation of the *split* method does not supports partitioning on volatile objects.
 
 
--   **Iterating over *StorageDicts***: The *split* method implemented by the *StorageDict* returns an iterator over
-    partitions of it. The current criteria to create the partitions
-    (which are in fact other StorageDicts assigned to subsets of the
-    original StorageDict data) is oriented to favor the load balancing
-    between processors and to enhance data locality. Thus, the partition
-    is considered the unit of work and the *split* method creates enough
-    partitions to facilitate a balanced work assignment between
-    processors. Currently, the number of partitions is a parameter that
-    the user can configure to tune the load balancing (see section
-    [Hecuba configuration parameters](https://github.com/bsc-dd/hecuba/wiki/User-Manual#hecuba_configuration_parameters)). As part of our future work, we plan to automate
-    the calculation of this value. To enhance data locality, Hecuba
+
+The *split* method returns an iterator over partitions of it (no data loading from storage happens until the data in the partition is accessed). The current criteria to create the partitions is oriented to favor the load balancing between processors and to enhance data locality. Thus, the partition is considered the unit of work and the *split* method creates enough partitions to facilitate a balanced work assignment between processors.
+
+This method is only implemented for *StorageDict*s and *StorageNumpy*s as they are the classes intended to have a big collection of data. Notice that if a *StorageObject* contains some attributes of these classes then it is possible to partition each of this collection using their own class method.
+
+Following, we describe the specificities of this method for *StorageDict* and for *StorageNumpy*
+
+-   **Iterating over a *StorageDict***: Hecuba
     takes into account the location of all data across the distributed
-    storage system and assigns to each partition only data that resides
+    storage system and assigns to each partition of a *StorageDict* only data that resides
     on the same node. This way the task scheduler has the opportunity to
     consider data location as a factor when taking task assignment
-    decisions.
+    decisions. Currently, the number of partitions is a parameter that
+    the user can configure to tune the load balancing (see section
+    [Hecuba configuration parameters](https://github.com/bsc-dd/hecuba/wiki/User-Manual#hecuba_configuration_parameters)). 
+    As part of our future work, we plan to automate the calculation of this value.
 
 ```python
 for sd_partition in so.sd.split():      # Iterator on blocks
@@ -514,6 +515,7 @@ for sd_partition in so.sd.split():      # Iterator on blocks
 for key in sd_partition.keys():         # Iterator on elements of a block
     do_something(key)
 ```
+-   **Iterating over a *StorageNumpy***: by default, each partition of a *StorageNumpy* corresponds with a *StorageNumpy* block. In the current implementation, the size of the block is fixed but in future releases it will be a configurable parameter. The distribution of blocks in the storage follows the z-order algorithm, to enhance a uniform distribution. In the case of the 2 dimmensional *StorageNumpy*s, the split method supports  a parameter (which is ignored in the case of the *StorageDict*s and *StorageNumpy*s with a different number of dimmensions). This parameter is intended to support the two typical pattern of accesses to matrices: by rows and by columns. Using this parameter, each partition is either composed of a column of blocks (parameter cols=False) or composed of a row of blocks (parameter cols=True)
 
 -   **Iterating over partitions**: To iterate over data in a partition,
     Hecuba implements the following iterators.
@@ -531,15 +533,8 @@ for key,value in partition.items():
     Note that these methods are the same that Python provides for
     iterating over dictionaries.
 
--   **Iterating over *StorageNumpy***: Different from the other iterating methods. This time, we use the np_split method. We need to pass a tuple of two ints to determine the block size (just two dimensions supported so far). This will create an iterator over partitions of the original Numpy.
+-   **Iterating over *StorageNumpy***: 
 
-```python
-bn, bm = (20, 5)
-x = np.arange(100).reshape(10, -1)
-data = StorageNumpy(input_array=x, name="test_array")
-for chunk in data.np_split(block_size=(bn, bm)):
-    print(chunk.shape)    # this will be (bn, bm)
-```
 
 Deleting data from the data store
 ---------------------------------
