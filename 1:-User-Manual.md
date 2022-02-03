@@ -23,7 +23,7 @@ underlying storage system. Also, Hecuba implements some optimizations to
 favor data locality and to reduce the number of interactions with the
 backing storage and thus, to speedup the accesses to data.
 
-[Where does the Hecuba name come from?](<https://github.com/bsc-dd/hecuba/wiki/WhyTheName>)
+[Where does the Hecuba name come from?](<https://github.com/bsc-dd/hecuba/wiki/Why-the-name?>)
 
 Hecuba applications at a glance
 ===============================
