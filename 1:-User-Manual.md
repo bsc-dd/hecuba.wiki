@@ -533,13 +533,13 @@ for sd_partition in so.sd.split():          # Iterator on blocks
 ```python
 # sn is the instance of a persistent StorageNumpy
 for sn_block in sn.split():                 # Iterator on blocks 
-     for elt in sn_block:
-          #do something with the number     # Iterator on numpy ndarrays
+     for elt in sn_block:                   # Iterator on numpy ndarrays
+          #do something with the numpy element     
 
 # if sn is the instance of a persistent 2D-StorageNumpy it is possible to use the cols parameter
 for sn_block in sn.split(cols=True):        # Iterator on blocks. Each partition is a column of StorageNumpy blocks
-     for elt in sn_block:
-          #do something with the number     # Iterator on numpy ndarrays
+     for elt in sn_block:                   # Iterator on numpy ndarrays
+          #do something with the numpy element     
 ```
 
 Deleting data from the data store
