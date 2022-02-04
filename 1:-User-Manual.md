@@ -480,20 +480,18 @@ Methods for Iterating
 
 In order to support data partitioning, Hecuba classes implement the
 method *split*. This method returns an iterator of partitions, where
-each partition is a new object of the same class containing just a part of the base object.
+each partition is a new object of the same class containing just a part of the base object. Using the *split* method no data loading from storage happens until the data in the partition is accessed.
 
 Partitioning of a dataset was introduced to support the implementation of data-driven distributed
 applications: developers can define parallel tasks each of them working
 on one of these chunks of data. Hecuba supports an additional level of
-iteration that allows iterating over each of these partitions.
+iteration that allows iterating over each of these partitions, using the python iteration methods.
 
 ![Methods for iterating.](HecubaIterators.png)
 
 The current implementation of the *split* method does not supports partitioning on volatile objects.
 
-
-
-The *split* method returns an iterator over partitions of it (no data loading from storage happens until the data in the partition is accessed). The current criteria to create the partitions is oriented to favor the load balancing between processors and to enhance data locality. Thus, the partition is considered the unit of work and the *split* method creates enough partitions to facilitate a balanced work assignment between processors.
+The current criteria to create the partitions is oriented to favor the load balancing between processors and to enhance data locality. Thus, the partition is considered the unit of work and the *split* method creates enough partitions to facilitate a balanced work assignment between processors.
 
 This method is only implemented for *StorageDict*s and *StorageNumpy*s as they are the classes intended to have a big collection of data. Notice that if a *StorageObject* contains some attributes of these classes then it is possible to partition each of this collection using their own class method.
 
@@ -510,29 +508,30 @@ Following, we describe the specificities of this method for *StorageDict* and fo
     As part of our future work, we plan to automate the calculation of this value.
 
 ```python
-for sd_partition in so.sd.split():      # Iterator on blocks
+# sd is the instance of a persistent *StorageDict*
+for sd_partition in so.sd.split():          # Iterator on blocks
     # Here we'll have access to each partition of the StorageDict
-for key in sd_partition.keys():         # Iterator on elements of a block
-    do_something(key)
+    for key in sd_partition.keys():         # Iterator on elements of a block using the python method *keys*
+        do_something(key)
 ```
--   **Iterating over a *StorageNumpy***: by default, each partition of a *StorageNumpy* corresponds with a *StorageNumpy* block. In the current implementation, the size of the block is fixed but in future releases it will be a configurable parameter. The distribution of blocks in the storage follows the z-order algorithm, to enhance a uniform distribution. In the case of the 2 dimmensional *StorageNumpy*s, the split method supports  a parameter (which is ignored in the case of the *StorageDict*s and *StorageNumpy*s with a different number of dimmensions). This parameter is intended to support the two typical pattern of accesses to matrices: by rows and by columns. Using this parameter, each partition is either composed of a column of blocks (parameter cols=False) or composed of a row of blocks (parameter cols=True)
+-   **Iterating over a *StorageNumpy***: by default, each partition of a *StorageNumpy* corresponds with a *StorageNumpy* block. In the current implementation, the size of the block is fixed but in future releases it will be a configurable parameter. The distribution of blocks in the storage follows the z-order algorithm, to enhance a uniform distribution. In the case of the 2-dimmensional *StorageNumpy*s, the split method supports  a parameter (which is ignored in the case of the *StorageDict*s and *StorageNumpy*s with a different number of dimmensions). This parameter is intended to support the two typical pattern of accesses to matrices: by rows and by columns. Using this parameter, each partition is either composed of a column of blocks (parameter cols=False) or composed of a row of blocks (parameter cols=True).
+
+![Methods for iterating.](SNSplit.png)
+
+```python
+# sn is the instance of a persistent StorageNumpy
+for sn_block in sn.split():                 # Iterator on blocks 
+     for elt in sn_block:
+          #do something with the number     # Iterator on numpy ndarrays
+
+# if sn is the instance of a persistent 2D-StorageNumpy it is possible to use the cols parameter
+for sn_block in sn.split(cols=True):        # Iterator on blocks. Each partition is a column of StorageNumpy blocks
+     for elt in sn_block:
+          #do something with the number     # Iterator on numpy ndarrays
+```
 
 -   **Iterating over partitions**: To iterate over data in a partition,
     Hecuba implements the following iterators.
-
-```python
-for key in partition:
-    #here we'll have access to each of the keys of the block
-for key in partition.keys():
-    #here we'll have access to each of the keys of the block
-for key in partition.values():
-    #here we'll have access to each of the values of the block
-for key,value in partition.items():
-    #here we'll have access to each of the keys and values of the block
-```
-    Note that these methods are the same that Python provides for
-    iterating over dictionaries.
-
 
 
 Deleting data from the data store
