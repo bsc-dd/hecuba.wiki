@@ -450,6 +450,18 @@ value2=o1.dict_attr[0]       # access to Hecuba cache in memory
 o2=MySOClass("Table")        # instantiation of persistent object
 o2.dict_attr[0]=2            # saved to Hecuba cache in memory, to be stored in the database later
 ```
+Hecuba allows to define *StorageDict*s with more than one value. This is implemented as a named tuple and, thus each component of the value can be referred with the name assigned in the class specification or with its positional value.
+
+```python
+class MyClass(StorageDict):
+    '''
+    @TypeSpec dict<<mykey1:int, mykey2:str>, myvalue1:int, myvalue2:int, myvalue3:str>
+    '''
+
+d=MyClass("dictname")        # dictname represents an already existing persistent StorageDict
+i=d[0,"value"].myvalue2      # access to the second attribute of the value corresponding with key (0,"value")
+i=d[0,"value"][1]            # access to the second attribute of the value corresponding with key (0,"value")
+```
 
 Making volatile data persistent
 -------------------------------
@@ -529,10 +541,6 @@ for sn_block in sn.split(cols=True):        # Iterator on blocks. Each partition
      for elt in sn_block:
           #do something with the number     # Iterator on numpy ndarrays
 ```
-
--   **Iterating over partitions**: To iterate over data in a partition,
-    Hecuba implements the following iterators.
-
 
 Deleting data from the data store
 ---------------------------------
