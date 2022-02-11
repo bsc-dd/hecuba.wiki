@@ -631,7 +631,7 @@ different partition of data. COMPSs will call a function called
 partition to run from each worker, and the information will be sent from
 that Cassandra node to that worker (see Figure 2).
 
-![Data locality.](DataLocalityBig3.png)
+![Data locality.](DataLocality.png)
 
 Requirements to use Hecuba with PyCOMPSs
 ----------------------------------------
