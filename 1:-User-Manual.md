@@ -619,88 +619,85 @@ def wordcountTask(partition):
 ```
 
 ![Data locality.](DataLocality.png)
-  
-
-Requirements to use Hecuba with PyCOMPSs
-----------------------------------------
-
-The first thing that a programmer needs to do is to install the COMPSs
-runtime and the PyCOMPSs binding (PyCOMPSs is available at https://www.bsc.es/research-and-development/software-and-apps/software-list/comp-superscalar/downloads). To make an Hecuba application use
-PyCOMPSs the programmers have to make sure to add the folders and
-directories following the next structure:
-
-- launch.sh is the script to launch a PyCOMPSs application.
-- The storage folder contains:
-- api.py implements the interface that enables PyCOMPSs to deal with
-objects managed by Hecuba, it shouldn’t be modified.
-- \_\_init\_\_.py is empty, but needed to import all other files.
-- StorageItf.jar implements the interface that enables COMPSs exploit
-the information about the data storage. The command to execute the
-application has a parameter to specify the name and location of this
-file.
-
-Then install Hecuba as explained in the Readme.md file, start a Cassandra cluster 
-and configure the environment variables as described in [Wiki Launch Hecuba](https://github.com/bsc-dd/hecuba/wiki/1:-User-Manual#how-to-execute).
-
 
 How to execute
 ==============
 
-Sequential applications
------------------------
-
-To run a sequential application using Hecuba is really simple after the requierements have been satisfied.
-We just need to execute the application with python, and it will use the configured data store: 
-
-   
-    python3 myApp.py
-   
-
-Parallel applications 
----------------------
-
-To run a parallel Hecuba application using PyCOMPSs you should execute a bash script like the following one:
-
- 
-    #!/bin/bash
-
-    export APPPATH=$HOME/appl_dir
-
-    $HOME/COMPSs_directory/launch_compss \
-    --classpath=$APPPATH/storage/StorageItf.jar \
-    --lang=python \
-    $APPPATH/myApp.py
-   
-
 Hecuba Configuration Parameters
 -------------------------------
 
-There are several parameters that can be defined when running our
-application through environment variables. They allow defining the 
-communication with the data store or tune the Hecuba for performance gains.
+There are several parameters that can be defined when running our application. 
 
-General Hecuba variables:
+-   CONTACT\_NAMES (default value: 'localhost'): list of the Storage System nodes separated by a
+    comma (example: export CONTACT_NAMES=node1,node2,node3)
 
--   CONTACT\_NAMES: list of the Storage System nodes separated by a
-    comma
-    (text, default ’localhost’, example ’node1, node2, node3’)
+-   NODE\_PORT (default value:  9042): Storage System listening port 
 
--   NODE\_PORT: Storage System listening port 
-    (integer, default 9042)
-
--   EXECUTION\_NAME: Default name for the upper level in the app
+-   EXECUTION\_NAME (default value: ’my\_app’): Default name for the upper level in the app
     namespace hierarchy 
-    (string, default ’my\_app’)
 
-Variables to tune Hecuba:
+-   CREATE\_SCHEMA (default value: False): if set to True, Hecuba will create its metadata structures into the storage system. Notice that this metadata are kept from one execution to another so it is only necessary if you have deployed from scratch the storage system.
 
--   NUMBER\_OF\_BLOCKS: Number of partitions in which the data will be
-    divided for each node (integer, default 1024)
 
-Cassandra configuration variables:
+Sequential applications
+-----------------------
 
--   REPLICATION\_STRATEGY: Strategy to follow in the Cassandra database\
-    (string, default ’SimpleStrategy’)
+To run a sequential application using Hecuba is really simple after the requirements have been satisfied.
+We just need to execute the application with python, and it will use the configured data store: 
 
--   REPLICA\_FACTOR: The amount of replicas of each data available in
-    the Cassandra cluster (integer, default 1)
+    python3 myApp.py
+   
+This command assumes that you have a running Cassandra cluster and that you have set the CONTACT\_NAMES and NODE\_PORT variables with the suitable variables
+
+Parallel applications on queue based systems
+--------------------------------------------
+
+To run a parallel Hecuba application using PyCOMPSs you should execute the *enqueue_compss* command setting the options *storage\_props* and *storage\_home*. The *storage\_props* option is mandatory and should contain the path of an existing file. This file can contain all the Hecuba configuration options that the user needs to set (can be an empty file). The *storage\_home* option contains the path to the Hecuba implementation of the Storage API required by COMPSs. Following, we show an example of how to use PyCOMPSs and Hecuba to run the python application in the file myapp.py. In this example, we ask PyCOMPSs to allocate 4 nodes and to use the scheduler that enhances data locality for tasks using persistent objects. We assume that the variable *HECUBA\_ROOT* contains the path to the installation directory of Hecuba.
+
+   ```bash
+    PATH_TO_COMPSS_INSTALLATION/enqueue_compss \
+    --num_nodes = 4 \
+    --storage_props = storage_props.cfg \
+    --storage_home=$HECUBA_ROOT/compss/ \
+    --scheduler=es.bsc.compss.scheduler.fifodatanew.FIFODataScheduler \
+    --lang=python \
+    $(pwd)/myapp.py
+    ```
+ 
+   
+Hecuba Specific Configuration Parameters for the *storage\_props* file of PYCOMPSs
+-------------------------------------------------------------------------------
+
+-   CONTACT_NAMES (default value: empty):  If this variable is set in the *storage\_props* file, then COMPSs assumes that the variable contains the list of of an already running Cassandra cluster. If this variable is not set in the storage_props file, then the enqueue_compss command will use the Hecuba scripts to deploy and launch a new Cassandra cluster using all the nodes assigned to workers.
+
+-   RECOVER (default value: empty): if this variable is set in the *storage\_props* file, then the enqueue_compss command will use the Hecuba scripts will deploy and launch a new Cassandra cluster  starting from the snapshot identified by the variable. Notice that in this case, the number of nodes used to generate the snapshot should match the number of workers requested by the enqueue_compss command. 
+
+-   MAKE_SNAPSHOT (default value: 0): the user should set this variable to 1 in the *storage\_props* file if a snapshot of the database should be generated and stored once the application ends the execution (this feature is still under development, users can currently generate snapshots of the database using the c4s tool provided as part of Hecuba).
+
+Hecuba Advanced Configuration Parameters
+----------------------------------------
+
+-   NUMBER\_OF\_BLOCKS (default value: 1024): Number of partitions in which the data will be
+    divided for each node 
+
+-   CONCURRENT\_CREATION (default value: False): you should set it to True if you need to support concurrent persistent object creation. Setting this variable slows-down the creation task so you should keep it to False if only sequential creation is used or if the concurrent creation involves disjoint objects
+
+-   LOAD\_ON\_DEMAND (default value: True): if set to True data is retrieved only when it is accessed. If it is set to False data is loaded when an instance to the object is created. It is necessary to set to True if you code uses those functions of the numpy library that do not use the interface to access the elements of the numpy ndarray.
+
+-   DEBUG (default value: False): if set to True Hecuba shows during the execution of the application some output messages describing the steps performed
+
+-   SPLITS\_PER\_NODE (default value: 32): Number of partitions that generates the split method
+
+-   MAX\_CACHE\_SIZE (default value: 1000): Size of the cache. You should set it to 0 (and thus deactivate the utilization of the cache) if the persistent objects are small enough to keep them in memory while they are in used  
+
+-   PREFETCH\_SIZE (default value: 10000): Number of elements read in advance when iterating on a persistent object
+
+-   WRITE\_BUFFER\_SIZE (default value: 1000): size of the internal buffer used to group insertions to reduce the number of interactions with the storage system
+
+-   WRITE\_CALLBACKS\_NUMBER (default value: 16): number of concurrent on-the-fly insertions that Hecuba can support
+
+-   REPLICATION\_STRATEGY (default value: 'SimpleStrategy'): Strategy to follow in the Cassandra databas
+
+-   REPLICA\_FACTOR (default value: 1): The amount of replicas of each data available in
+    the Cassandra cluster 
+
