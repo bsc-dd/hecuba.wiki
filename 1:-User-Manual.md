@@ -654,7 +654,7 @@ Parallel applications on queue based systems
 
 To run a parallel Hecuba application using PyCOMPSs you should execute the *enqueue_compss* command setting the options *storage\_props* and *storage\_home*. The *storage\_props* option is mandatory and should contain the path of an existing file. This file can contain all the Hecuba configuration options that the user needs to set (can be an empty file). The *storage\_home* option contains the path to the Hecuba implementation of the Storage API required by COMPSs. Following, we show an example of how to use PyCOMPSs and Hecuba to run the python application in the file myapp.py. In this example, we ask PyCOMPSs to allocate 4 nodes and to use the scheduler that enhances data locality for tasks using persistent objects. We assume that the variable *HECUBA\_ROOT* contains the path to the installation directory of Hecuba.
 
-   ```python
+```bash
     PATH_TO_COMPSS_INSTALLATION/enqueue_compss \
     --num_nodes = 4 \
     --storage_props = storage_props.cfg \
@@ -662,7 +662,8 @@ To run a parallel Hecuba application using PyCOMPSs you should execute the *enqu
     --scheduler=es.bsc.compss.scheduler.fifodatanew.FIFODataScheduler \
     --lang=python \
     $(pwd)/myapp.py
-    ```
+```
+
  
    
 Hecuba Specific Configuration Parameters for the *storage\_props* file of PYCOMPSs
