@@ -599,15 +599,12 @@ Manual](http://compss.bsc.es/releases/compss/latest/docs/COMPSs\_User\_Manual\_A
 Tasks in PyCOMPSs
 -----------------
 
-PyCOMPSs allow programmers to indicate that a particular function can be
-executed in parallel using a decorator just before the definition of the
-function, and this way the function will be treated as a task to be sent
-to a computing node.
+PyCOMPSs allow programmers to write sequential code and to indicate, through a decorator, which functions can be
+executed in parallel. The COMPSs runtime interprets this decorator and executes, transparent to the programmer,  all the code necessary to schedule each task on a computing node, to manage dependencies between tasks and to send and to serialize the parameters and the returns of the tasks.
 
-The following code shows an example of an Hecuba task used by
-PyCOMPSs. As a parameter of the task, the user must specify the type of
-data returned (if any). In this case, partialResult is a Python
-dictionary.
+When input/output parameters of a tasks are persistent objects (i.e. their classes implement the Storage API defined to interact with PyCOMPSs), the runtime asks the storage system for the data locality information and uses this information to try to schedule the task on the node containing the data. This way no data sending or serialization is needed.
+
+The following code shows an example of PyCOMPSs task. The input parameter of the task could be an object resulting from splitting a StorageDict. In this example the return of the task is a Python dictionary.
 
 ```python
 @task(returns = dict)
@@ -621,17 +618,8 @@ def wordcountTask(partition):
     return partialResult
 ```
 
-Data Locality using PyCOMPSs
-----------------------------
-
-When a function is called in parallel using PyCOMPSs, this function will
-be called from all the workers (nodes) from the server, using each one a
-different partition of data. COMPSs will call a function called
-’getLocations’, which will obtain the Cassandra node that has the needed
-partition to run from each worker, and the information will be sent from
-that Cassandra node to that worker (see Figure 2).
-
 ![Data locality.](DataLocality.png)
+  
 
 Requirements to use Hecuba with PyCOMPSs
 ----------------------------------------
@@ -665,7 +653,7 @@ To run a sequential application using Hecuba is really simple after the requiere
 We just need to execute the application with python, and it will use the configured data store: 
 
    
-    python myApp.py
+    python3 myApp.py
    
 
 Parallel applications 
