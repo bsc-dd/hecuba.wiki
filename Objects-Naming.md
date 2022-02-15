@@ -2,9 +2,9 @@ Users give a `name` to reference a persistent object. This name is used to build
 
 We aim to separate how users reference the data (user model) from how we organize the data (data model).
 
-# Cassandra - ScyllaDB specific
+# Cassandra specific
 
-When storing data with Cassandra and ScyllaDB the following conventions are used:
+When storing data with Cassandra the following conventions are used:
 
 A valid `name` (id) it can have two forms:
 1) `outer_name.internal_name`
