@@ -559,10 +559,7 @@ Hecuba Deployment
 
 The first step is to download the source code from the following
 repository:\
-https://github.com/bsc-dd/hecuba.
-To deploy an Hecuba application, the user needs to make sure the folders
-and directories of the Hecuba application follow the structure presented
-here:
+https://github.com/bsc-dd/hecuba. The directory structure is the following:
 
 -   main folder: contains the following files and sub-folders:
 
@@ -580,8 +577,11 @@ here:
 
     -   **tests** folder: contains the Hecuba tests. Should not be
         modified by users.
-        
 
+Find the instructions for the 
+[Hecuba Installation Procedure](https://github.com/bsc-dd/hecuba#installation-procedure).
+
+        
 Support to automatic parallelization: PyCOMPSs
 ==============================================
 
