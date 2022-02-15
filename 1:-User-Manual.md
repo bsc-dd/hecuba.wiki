@@ -625,20 +625,6 @@ def wordcountTask(partition):
 How to execute
 ==============
 
-Hecuba Configuration Parameters
--------------------------------
-
-There are several parameters that can be defined when running our application. 
-
--   CONTACT\_NAMES (default value: 'localhost'): list of the Storage System nodes separated by a
-    comma (example: export CONTACT_NAMES=node1,node2,node3)
-
--   NODE\_PORT (default value:  9042): Storage System listening port 
-
--   EXECUTION\_NAME (default value: ’my\_app’): Default name for the upper level in the app
-    namespace hierarchy 
-
--   CREATE\_SCHEMA (default value: False): if set to True, Hecuba will create its metadata structures into the storage system. Notice that these metadata structures are kept from one execution to another so it is only necessary to create them if you have deployed from scratch the storage system.
 
 
 Sequential applications
@@ -649,7 +635,9 @@ We just need to execute the application with python, and it will use the configu
 
     python3 myApp.py
    
-This command assumes that you have a running Cassandra cluster and that you have set the CONTACT\_NAMES and NODE\_PORT variables with the suitable variables
+This command assumes that you have a running a local Cassandra instance. If you need to connect to a different instance of Cassandra you must set the variables *CONTACT\_NAMES* and *NODE\_PORT* with the suitable values (see [Hecuba Configuration Parameters](https://github.com/bsc-dd/hecuba/wiki/1%3A-User-Manual/_edit#hecuba-configuration-parameters).
+
+
 
 Parallel applications on queue based systems
 --------------------------------------------
@@ -666,19 +654,22 @@ To run a parallel Hecuba application using PyCOMPSs you should execute the *enqu
     $(pwd)/myapp.py
 ```
 
- 
-   
-Hecuba Specific Configuration Parameters for the *storage\_props* file of PYCOMPSs
--------------------------------------------------------------------------------
+Hecuba Configuration Parameters
+===============================
 
--   CONTACT\_NAMES (default value: empty):  If this variable is set in the *storage\_props* file, then COMPSs assumes that the variable contains the list of of an already running Cassandra cluster. If this variable is not set in the *storage\_props* file, then the *enqueue\_compss* command will use the Hecuba scripts to deploy and launch a new Cassandra cluster using all the nodes assigned to workers.
+There are several parameters that can be defined when running our application. The basic parameters are the following
 
--   RECOVER (default value: empty): if this variable is set in the *storage\_props* file, then the *enqueue\_compss* command will use the Hecuba scripts to deploy and launch a new Cassandra cluster starting from the snapshot identified by the variable. Notice that in this case, the number of nodes used to generate the snapshot should match the number of workers requested by the *enqueue\_compss* command. 
+-   CONTACT\_NAMES (default value: 'localhost'): list of the Storage System nodes separated by a
+    comma (example: export CONTACT_NAMES=node1,node2,node3)
 
--   MAKE\_SNAPSHOT (default value: 0): the user should set this variable to 1 in the *storage\_props* file if a snapshot of the database should be generated and stored once the application ends the execution (this feature is still under development, users can currently generate snapshots of the database using the *c4s* tool provided as part of Hecuba).
+-   NODE\_PORT (default value:  9042): Storage System listening port 
 
-Hecuba Advanced Configuration Parameters
-----------------------------------------
+-   EXECUTION\_NAME (default value: ’my\_app’): Default name for the upper level in the app
+    namespace hierarchy 
+
+-   CREATE\_SCHEMA (default value: False): if set to True, Hecuba will create its metadata structures into the storage system. Notice that these metadata structures are kept from one execution to another so it is only necessary to create them if you have deployed from scratch the storage system.
+
+### Hecuba Advanced Configuration Parameters
 
 -   NUMBER\_OF\_BLOCKS (default value: 1024): Number of partitions in which the data will be
     divided for each node 
@@ -703,4 +694,14 @@ Hecuba Advanced Configuration Parameters
 
 -   REPLICA\_FACTOR (default value: 1): The amount of replicas of each data available in
     the Cassandra cluster 
+
+### Hecuba Specific Configuration Parameters for the *storage\_props* file of PYCOMPSs
+
+
+-   CONTACT\_NAMES (default value: empty):  If this variable is set in the *storage\_props* file, then COMPSs assumes that the variable contains the list of of an already running Cassandra cluster. If this variable is not set in the *storage\_props* file, then the *enqueue\_compss* command will use the Hecuba scripts to deploy and launch a new Cassandra cluster using all the nodes assigned to workers.
+
+-   RECOVER (default value: empty): if this variable is set in the *storage\_props* file, then the *enqueue\_compss* command will use the Hecuba scripts to deploy and launch a new Cassandra cluster starting from the snapshot identified by the variable. Notice that in this case, the number of nodes used to generate the snapshot should match the number of workers requested by the *enqueue\_compss* command. 
+
+-   MAKE\_SNAPSHOT (default value: 0): the user should set this variable to 1 in the *storage\_props* file if a snapshot of the database should be generated and stored once the application ends the execution (this feature is still under development, users can currently generate snapshots of the database using the *c4s* tool provided as part of Hecuba).
+
 
