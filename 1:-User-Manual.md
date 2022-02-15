@@ -635,7 +635,7 @@ We just need to execute the application with python, and it will use the configu
 
     python3 myApp.py
    
-This command assumes that you have a running a local Cassandra instance. If you need to connect to a different instance of Cassandra you must set the variables *CONTACT\_NAMES* and *NODE\_PORT* with the suitable values (see [Hecuba Configuration Parameters](https://github.com/bsc-dd/hecuba/wiki/1%3A-User-Manual/#hecuba-configuration-parameters).
+This command assumes that you have a running a local Cassandra instance. If you need to connect to a different instance of Cassandra you must set the variables *CONTACT\_NAMES* and *NODE\_PORT* with the suitable values (see [Hecuba Configuration Parameters](https://github.com/bsc-dd/hecuba/wiki/1%3A-User-Manual#hecuba-configuration-parameters).
 
 
 
