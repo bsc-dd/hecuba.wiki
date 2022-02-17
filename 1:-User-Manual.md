@@ -391,7 +391,7 @@ my_dict = MyDict("my_app.my_data")
 obj1 = MyObj()
 obj1.a = 2
 obj1.b = "hello"
-my_dict[0].my_obj = obj1
+my_dict[0] = obj1
 ```
 
 ### Storage Numpy
