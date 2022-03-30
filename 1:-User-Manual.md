@@ -189,7 +189,6 @@ Supported Data Types and Collections
 
 * `str`, `bool`, `decimal`, `float`, `int`,  `blob`, `tuple`, `buffer`.
 * `double` floating point numbers will be stored as double precision numbers.
-* `counter` supported in StorageObj only. Guarantees atomicity at a performance penalty.
 
 #### Collections
 
