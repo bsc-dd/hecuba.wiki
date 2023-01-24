@@ -666,7 +666,7 @@ There are several parameters that can be defined when running our application. T
 -   EXECUTION\_NAME (default value: ’my\_app’): Default name for the upper level in the app
     namespace hierarchy 
 
--   CREATE\_SCHEMA (default value: False): if set to True, Hecuba will create its metadata structures into the storage system. Notice that these metadata structures are kept from one execution to another so it is only necessary to create them if you have deployed from scratch the storage system.
+-   CREATE\_SCHEMA (default value: True): if set to True, Hecuba will create its metadata structures into the storage system. Notice that these metadata structures are kept from one execution to another so it is only necessary to create them if you have deployed from scratch the storage system.
 
 ### Hecuba Advanced Configuration Parameters
 
