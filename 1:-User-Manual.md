@@ -704,3 +704,429 @@ There are several parameters that can be defined when running our application. T
 -   MAKE\_SNAPSHOT (default value: 0): the user should set this variable to 1 in the *storage\_props* file if a snapshot of the database should be generated and stored once the application ends the execution (this feature is still under development, users can currently generate snapshots of the database using the *c4s* tool provided as part of Hecuba).
 
 
+Access to Hecuba from C++
+=========================
+
+We have added a layer that allows the interaction with the Hecuba core
+layer, without using the Python interface. This C++ interface is work in
+progress and currently does not cover all the functionality implemented
+by Hecuba. In addition, we expect to improve the usability of the
+interface in the next releases.
+
+The first step to use Hecuba objects is to load the data model and to
+stablish the connection with Hecuba. Once this step is completed, it is
+possible to create and instantiate Hecuba objects, to insert data and to
+read data, and to iterate on the keys of a StorageDict. Following
+sections describe how to perform each of these steps and the current
+scope of each of them.
+
+Connecting to Hecuba and loading the data model
+-----------------------------------------------
+
+The connection with Hecuba is performed when an object of class
+HecubaSession is instantiated:
+
+Example:
+```c++
+HecubaSession s;
+```
+
+Once the session is established, then it is necessary to load the data
+model using the loadDataModel method. This method receives as parameter
+the yaml file with the model specification and parsers the file to load
+in memory the data model. In addition, it generates the equivalent data
+model specification that can be used from a python code. This is useful
+if the same data classes will be used from C++ code and from python
+code. The method loadDatamodel has a second parameter which is optional
+and allows to specify a target directory for the generated python file
+(if this parameter is not specified, the file is stored in the same
+directory than the yaml file).
+
+```c++
+void HecubaSession::loadDataModel(const char * model_filename, const char *path=nullptr);
+```
+
+Example:
+```c++
+s->loadDataModel("model_storageobj.yaml");
+```
+
+
+The specification of a Hecuba class is composed of two main parts: the
+specification of the base class (keyword "TypeSpec") and the
+specification of the fields of the Hecuba class.
+
+The keyword "TypeSpec" precedes a pair composed of the name of the class
+and its base class in Hecuba (StorageObject, StorageDict, StorageNumpy
+or other user defined Hecuba class). If the base class is a user defined
+class it is necessary to specify the fully qualified name in python
+style (name of the file dot name of the class).
+
+The format of the specification of the fields of the class depends on
+the type of Hecuba class:
+
+-   For StorageObjects, it is necessary to add the keyword "ClassField"
+    followed by as many rows as attributes contain the StorageObject.
+
+-   For StorageDicts, it is necessary to add the keywords "KeySpec" and
+    "ValueSpec", each of them followed by as many rows as attributes
+    contain the key and the value
+
+-   For StorageNumpy do not need additional fields
+
+Each attribute is described by a pair composed of the attribute name and
+the type. The type can be a basic type (int, float, str, bool) or a
+class type (a user defined Hecuba class or a StorageNumpy).
+
+```yaml
+- "TypeSpec": [ "class_name", "StorageObject"]
+  "ClassField":
+            - [ "atribute_name", "type"]
+			- ...
+
+- "TypeSpec": [ "class_name", "StorageDict" ]
+  "KeySpec":
+            - [ "key_name", "type_name" ]
+			- ...
+  "ValueSpec":
+            - [ "value_name", "StorageNumpy" ]
+			- ...
+
+- "TypeSpec": [ "myNpClass", "StorageNumpy" ]
+```
+
+Example ( model_storageobj.yaml ):
+```yaml
+- "TypeSpec": [ "myclass", "StorageObject"]
+  "ClassField":
+            - [ "lat", "float"]
+            - [ "ts", "int" ]
+            - [ "mynp", "numpy.ndarray" ]
+            - [ "onedict", "model_storageobj.mydict" ]
+
+- "TypeSpec": [ "mydict", "StorageDict" ]
+  "KeySpec":
+            - [ "key", "int" ]
+  "ValueSpec":
+            - [ "val", "StorageNumpy" ]
+
+- "TypeSpec": [ "myNpClass", "StorageNumpy" ]
+```
+
+The equivalent python file that describes this example of data model is
+the following.
+
+Exemple ( model_storageobj.py ):
+
+```python
+class myclass (StorageObj):
+   '''
+   @ClassField lat float
+   @ClassField ts int
+   @ClassField mynp hecuba.hnumpy.StorageNumpy
+   @ClassField onedict model_storageobj.mydict
+   '''
+
+class mydict (StorageDict):
+   '''
+   @TypeSpec dict <<key:int>,val:numpy.ndarray>
+   '''
+class myNpClass (StorageNumpy):
+   '''
+   '''
+```
+
+Currently unsupported features
+
+-   This version of C++ interface still does not support StorageSets.
+
+Creating Hecuba Objects
+-----------------------
+
+The method to create a new Hecuba object is part of the HecubaSession
+class and it is named createObject. It receives at least two parameters:
+the name of the Hecuba class and the identifier in disk (name) of the
+persistent object and returns a pointer to a new instantiated IStorage
+object. If the parameter obj\_name is a nullptr then createObject
+generates a random name for the object.
+
+```c++
+IStorage* HecubaSession::createObject(char *class_name, char * obj_name,
+  void* metadata=NULL, void* value=NULL );
+```
+
+Example:
+```c++
+IStorage* o = s.createObject("myclass", "myobj");
+```
+This call to createObject instantiates an object of class "myclass" that
+is stored in disk with the name "myobj".
+
+If the target persistent object is new, this method creates in the
+storage the data structures to hold the object data. If already exists a
+persistent object with the same name, Hecuba shows a warning message
+indicating that if the schema of the current instantiation does not
+match with the schema of the already existing object, then the following
+operations to insert or to read the object will fail. In any case, this
+method instantiates in memory an object of class IStorage that will link
+the content in memory with the content in storage.
+
+The creation of a StorageNumpy have two additional parameters to specify
+the metadata of the numpy ndarray and the initial content of the numpy
+ndarray. The parameter "metadata" is a buffer containing the following
+integers: number of dimensions and, for each dimension, the number of
+elements.
+
+The parameter "value" is a buffer containing the values of the numpy
+stored in consecutive rows (C format to store matrices).
+
+The following code shows an example of how to generate the parameter
+"metas" and the parameter "values" for a StorageNumpy of 4 rows and 3
+columns.
+
+Example:
+```c++
+unsigned int * metas = (char *) malloc(sizeof(unsigned int) * 3);
+
+metas[0] = 2; // number of dimmensions
+metas[1] = 4; // number of elements in the first dimmension
+metas[2] = 3; // number of elements in the second dimmension
+
+double *values = (double*) malloc(sizeof(double) * 4 * 3);
+double *tmp = values;
+double num = 1;
+for (int i=0; i<4; i++) {
+   for (int j=0; j<3; j++) {
+       *tmp = num++;
+       tmp += 1;
+   }
+}
+
+IStorage* o = s.createObject("Hecuba.hnumpy.StorageNumpy", "mynp", metas, values);
+```
+
+Currenty unsupported features
+
+-   Notice that the current version of this interface only supports the
+    instantiation of persistent Hecuba objects (new or existing). It is
+    not currently possible to instantiate a volatile object to persist
+    it later.
+
+-   It is not possible to instantiate an empty StorageNumpy to fill it
+    later.
+
+Inserting data into Hecuba Objects
+----------------------------------
+
+Once the persistent object is instantiated it is possible to insert new
+data. The method to insert the data depends on the Hecuba base class of
+the object.
+
+1.  StorageObject: the method to insert data into a StorageObject is
+    setAttr. The setAttr method receives two parameters: the name of the
+    attribute and the value of the attribute.
+
+```c++
+void IStorage:: setAttr(const char* attr_name, IStorage* value);
+```
+
+2.  StorageDicts: the method to insert data into a StorageDict is
+    setItem. The setItem method receives two parameters: the value of
+    the key and the value of the attribute.
+
+```c++
+void IStorage:: setItem(void* key, IStorage* value);
+```
+3.  StorageNumpys: the method to insert data into a StorageNumpy should
+    be setItem but, at this point of the implementation, the C++
+    interface only supports the setting a whole numpy at instantiation
+    time.
+
+The method to specify the values for keys and attributes is the same. If
+the value is composed of a single element:
+
+-   If this element is a string or a IStorage, the parameter should be
+    the address of the variable containing the address of the string
+    or the IStorage.
+
+-   If this element is a basic type (other than a string), the parameter
+    should be the address of the variable containing the value.
+
+Example:
+```c++
+//oneobject is a StorageObject with 3 fields: lat, cheers and dictionary
+
+int value = 4;
+oneobject->setAttr("lat", &value);  		//sets an attribute of type int
+
+char * s = malloc (strlen(“hi there”) + 1);
+strcpy(s, “hi there”);
+oneobject->setAttr(“cheers”, &s);		//sets an attribute of type string
+
+oneobject->setAttr(“dictionary”, &d); 	//d is of type IStorage *
+
+// dint is a dictionary with key of type integer and value of type IStorage
+int key = 6;
+dint->setItem(&key, &oneobject);
+
+// dstr is a dictionary with key of type string and value of type int
+dstr->setItem(&s, &value);
+```
+
+If the value is composed of more than one element the user needs to
+allocate a chunk of memory enough to hold all the elements. For each
+element, the user should add to the chunk of memory the following:
+
+-   If the element is a String or a IStorage, add to the chunk of memory
+    a copy of its address.
+
+-   If the element is of basic type (other than a String), add to the
+    chunk of memory a copy of the element itself.
+
+Example:
+```c++
+//d is a StorageDict: the key is composed by a float and and an integer
+//			the value is a StorageNumpy
+
+char * key = (char*) malloc (sizeof(float) + sizeof(int));
+
+float *lat_key = (float*) key;
+*lat_key = lat;
+int *ts_key = (int*) (key + sizeof(float));
+*ts_key = ts;
+
+IStorage *sn=s.createObject("hecuba.hnumpy.StorageNumpy","mynp",numpymeta,valueNP);
+
+d->setitem(key, sn)
+```
+
+Reading data from Hecuba Objects
+--------------------------------
+
+The method to read data from a Hecuba object depends of the type of
+object: If the object is of type StorageDict, the method is getItem. If
+the object is of type StorageObject then the method is getAttr. In the
+case of getItem the parameter is the key of the value to retrieve and in
+the case of getAttr the parameter is the name of the attribute to read.
+For both methods, the second parameter is the address to store the data
+read from storage.
+```c++
+void IStorage::getAttr(const char* attr_name, void * valuetoreturn) const;
+void IStorage::getItem(const void* key, void * valuetoreturn) const;
+```
+
+The chunk of memory contains the data following the same format that the
+insertion of data: for strings or istorage, a pointer to the actual
+data; and for basic types the value of the data.
+
+Example:
+```c++
+//simpledict is a dictionary indexed with an integer with values of type integer
+
+int key = 2;
+int value;
+simpledict->getItem(&keyInt, (void*) &value_retrieved);
+
+//myobj is a StorageObject with an attribute named “sim_id” of type string
+
+char* str_retrieved;
+myobj->getAttr("sim_id", &str_retrieved);
+```
+
+In the case of StorageDicts with values composed of several attributes,
+the user needs to allocate a chunk big enough to contain all the values
+and pass the address of the chunk to the getItem method. After the
+getItem call, the memory chunk will contain all the values following the
+same format than in the setItem call.
+
+Iterating on StorageDicts
+-------------------------
+
+We have implemented an iterator on the StorageDict objects that allows
+to iterate through all the keys of a StorageDict.
+
+
+Example:
+```c++
+//mydict is a StorageDict with a composed key: string and integer
+
+char *it_s;
+int it_ts;
+for(auto it = mydict->begin(); it != mydict->end(); it++) {
+        buffer = (char *)(*it);		//contains one key
+        it_s = *(char**)  buffer; 	//first attribute of the key
+        it_ts = *(int *) (buffer + sizeof(char*));	//second attribute of the key
+```
+
+Currenty unsupported features
+
+The Python interface of Hecuba also offers the possibility of iterating
+to get all the values of the StorageDict and to get both values and
+keys. This feature is not implemented in the C++ interface.
+
+Lambda architecture in Hecuba
+=============================
+
+Hecuba facilitates the implementation of using both on-line and off-line
+processing by implementing a lambda architecture. With this
+architecture, the data is streamed concurrently with the data insertion
+in storage.
+
+Currently we have implemented this feature for StorageDicts.
+The user has to define the class as a subclass of both StorageDict and
+StorageStream Hecuba classes. With this class definition, all the setitems will
+send asynchronously the data to the storage and synchronously through the
+stream.
+
+
+Exemple: python specification (to be used from python code)
+```Python
+class mydict (StorageDict, StorageStream):
+   '''
+   @TypeSpec dict <<key:int>,val:numpy.ndarray>
+   '''
+```
+Exemple: yaml specification (to be used from c++ code)
+```yaml
+- "TypeSpec": [ "mydict", "StorageDict" ]
+  "KeySpec":
+            - [ "key", "int" ]
+            - [ "val", “StorageNumpy”]
+
+  "stream":
+```
+The consumer should use the function poll to receive the streamed data.
+At this point of the implementation, poll is only supported by the
+Python interface of Hecuba.
+
+```Python
+def poll() # returns the key and the value of the streamed data
+```
+
+
+Example: producer in Python
+```python
+d=mydict(“dictname”)
+d[42]=sn # sn is a StorageNumpy
+```
+
+
+Example: producer in C++
+```c++
+HeubaSession s;
+
+d=s.createObject(“mydict”,”dictname”);
+d.setItem(42,sn); // sn is a StorageNumpy
+```
+
+Example: consumer in Python
+```Python
+d=mydict(“dictname”)
+k,v=d.poll() #k will value 42 and v will be sn
+```
+Currenty unsupported features
+
+At this point we support the lambda architecture only for StorageDict.
+The values of the StorageDict can be of basic type or can be
+StorageNumpys. The C++ interface does not implement the poll method.
+
