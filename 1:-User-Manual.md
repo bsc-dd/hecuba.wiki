@@ -1121,6 +1121,6 @@ without activating the stream feature in the class definition.
 
 
 A full example can be found in
-[Hecuba Streaming Examples](https://github.com/bsc-dd/hecuba/examples/streaming), containing a producer implemented both in Python and C++ and its corresponding consumer in Python.
+[Hecuba Streaming Examples](https://github.com/bsc-dd/hecuba/tree/master/examples/streaming), containing a producer implemented both in Python and C++ and its corresponding consumer in Python.
 
 
