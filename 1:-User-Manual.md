@@ -663,7 +663,7 @@ There are several parameters that can be defined when running our application. T
 
 -   NODE\_PORT (default value:  9042): Storage System listening port 
 
--   EXECUTION\_NAME (default value: ’my\_app’): Default name for the upper level in the app
+-   EXECUTION\_NAME (default value: "my\_app’): Default name for the upper level in the app
     namespace hierarchy 
 
 -   CREATE\_SCHEMA (default value: True): if set to True, Hecuba will create its metadata structures into the storage system. Notice that these metadata structures are kept from one execution to another so it is only necessary to create them if you have deployed from scratch the storage system.
@@ -713,356 +713,344 @@ progress and currently does not cover all the functionality implemented
 by Hecuba. In addition, we expect to improve the usability of the
 interface in the next releases.
 
-The first step to use Hecuba objects is to load the data model and to
-stablish the connection with Hecuba. Once this step is completed, it is
-possible to create and instantiate Hecuba objects, to insert data and to
-read data, and to iterate on the keys of a StorageDict. Following
-sections describe how to perform each of these steps and the current
-scope of each of them.
+## Class declaration
 
-Connecting to Hecuba and loading the data model
------------------------------------------------
+Currenly the C++ interface of Hecuba supports three types of Hecuba
+Objects:
 
-The connection with Hecuba is performed when an object of class
-HecubaSession is instantiated:
+ * StorageDict
+ * StorageObject
+ * StorageNumpy
 
-Example:
-```c++
-HecubaSession s;
+Programmers can define any class inheriting from one of these classes.
+The method to define each class depends of the base class.
+
+### Classes derived from StorageDicts
+
+StorageDict is a templatized class with a template composed of three
+elements: the class of the key, the class of the value and the name of
+the derived class.
+
+The class of the key is the templatized class KeyClass defined by
+Hecuba, where the template is composed of a variable number of types:
+one for each element of the key. The following sentences define an alias
+for three different key classes with different number of attributes of
+different types:
+
+```cpp
+using Key1 as KeyClass<int32_t>
+using Key2 as KeyClass<int32_t, float>
+using Key3 as KeyClass<int32_t, float, std::string>
 ```
 
-Once the session is established, then it is necessary to load the data
-model using the loadDataModel method. This method receives as parameter
-the yaml file with the model specification and parsers the file to load
-in memory the data model. In addition, it generates the equivalent data
-model specification that can be used from a python code. This is useful
-if the same data classes will be used from C++ code and from python
-code. The method loadDatamodel has a second parameter which is optional
-and allows to specify a target directory for the generated python file
-(if this parameter is not specified, the file is stored in the same
-directory than the yaml file).
+The first element of the key acts as partition key and the rest acts as
+clustering keys.
 
-```c++
-void HecubaSession::loadDataModel(const char * model_filename, const char *path=nullptr);
+The class of the value is the class ValueClass also defined by Hecuba
+and also with a variadic template: one type for each element of the
+value. For example:
+
+```cpp
+using Value1 as ValueClass <std::string>
+using Value2 as ValueClass <int32_t, int32_t, std::string>
 ```
 
-Example:
-```c++
-s->loadDataModel("model_storageobj.yaml");
-```
+The types of both keys and values can be basic types or other Hecuba
+derived classes. 
 
+Thus, the following sentence defines a StorageDict that has one integer
+as key and a string as value:
 
-The specification of a Hecuba class is composed of two main parts: the
-specification of the base class (keyword "TypeSpec") and the
-specification of the fields of the Hecuba class.
+```cpp
+class myDictClass:public StorageDict<Key1,Value1,myDictClass> {
 
-The keyword "TypeSpec" precedes a pair composed of the name of the class
-and its base class in Hecuba (StorageObject, StorageDict, StorageNumpy
-or other user defined Hecuba class). If the base class is a user defined
-class it is necessary to specify the fully qualified name in python
-style (name of the file dot name of the class).
+// can be empty
 
-The format of the specification of the fields of the class depends on
-the type of Hecuba class:
-
--   For StorageObjects, it is necessary to add the keyword "ClassField"
-    followed by as many rows as attributes contain the StorageObject.
-
--   For StorageDicts, it is necessary to add the keywords "KeySpec" and
-    "ValueSpec", each of them followed by as many rows as attributes
-    contain the key and the value
-
--   For StorageNumpy do not need additional fields
-
-Each attribute is described by a pair composed of the attribute name and
-the type. The type can be a basic type (int, float, str, bool) or a
-class type (a user defined Hecuba class or a StorageNumpy).
-
-```yaml
-- "TypeSpec": [ "class_name", "StorageObject"]
-  "ClassField":
-            - [ "atribute_name", "type"]
-            - ...
-
-- "TypeSpec": [ "class_name", "StorageDict" ]
-  "KeySpec":
-            - [ "key_name", "type_name" ]
-            - ...
-  "ValueSpec":
-            - [ "value_name", "StorageNumpy" ]
-            - ...
-
-- "TypeSpec": [ "myNpClass", "StorageNumpy" ]
-```
-
-Example ( model_storageobj.yaml ):
-```yaml
-- "TypeSpec": [ "myclass", "StorageObject"]
-  "ClassField":
-            - [ "lat", "float"]
-            - [ "ts", "int" ]
-            - [ "mynp", "numpy.ndarray" ]
-            - [ "onedict", "model_storageobj.mydict" ]
-
-- "TypeSpec": [ "mydict", "StorageDict" ]
-  "KeySpec":
-            - [ "key", "int" ]
-  "ValueSpec":
-            - [ "val", "StorageNumpy" ]
-
-- "TypeSpec": [ "myNpClass", "StorageNumpy" ]
-```
-
-The equivalent python file that describes this example of data model is
-the following.
-
-Exemple ( model_storageobj.py ):
-
-```python
-class myclass (StorageObj):
-   '''
-   @ClassField lat float
-   @ClassField ts int
-   @ClassField mynp hecuba.hnumpy.StorageNumpy
-   @ClassField onedict model_storageobj.mydict
-   '''
-
-class mydict (StorageDict):
-   '''
-   @TypeSpec dict <<key:int>,val:numpy.ndarray>
-   '''
-class myNpClass (StorageNumpy):
-   '''
-   '''
-```
-
-Currently unsupported features
-
--   This version of C++ interface still does not support StorageSets.
-
-Creating Hecuba Objects
------------------------
-
-The method to create a new Hecuba object is part of the HecubaSession
-class and it is named createObject. It receives at least two parameters:
-the name of the Hecuba class and the identifier in disk (name) of the
-persistent object and returns a pointer to a new instantiated IStorage
-object. If the parameter obj\_name is a nullptr then createObject
-generates a random name for the object.
-
-```c++
-IStorage* HecubaSession::createObject(char *class_name, char * obj_name,
-  void* metadata=NULL, void* value=NULL );
-```
-
-Example:
-```c++
-IStorage* o = s.createObject("myclass", "myobj");
-```
-This call to createObject instantiates an object of class "myclass" that
-is stored in disk with the name "myobj".
-
-If the target persistent object is new, this method creates in the
-storage the data structures to hold the object data. If already exists a
-persistent object with the same name, Hecuba shows a warning message
-indicating that if the schema of the current instantiation does not
-match with the schema of the already existing object, then the following
-operations to insert or to read the object will fail. In any case, this
-method instantiates in memory an object of class IStorage that will link
-the content in memory with the content in storage.
-
-The creation of a StorageNumpy have two additional parameters to specify
-the metadata of the numpy ndarray and the initial content of the numpy
-ndarray. The parameter "metadata" is a buffer containing the following
-integers: number of dimensions and, for each dimension, the number of
-elements.
-
-The parameter "value" is a buffer containing the values of the numpy
-stored in consecutive rows (C format to store matrices).
-
-The following code shows an example of how to generate the parameter
-"metas" and the parameter "values" for a StorageNumpy of 4 rows and 3
-columns.
-
-Example:
-```c++
-unsigned int * metas = (char *) malloc(sizeof(unsigned int) * 3);
-
-metas[0] = 2; // number of dimmensions
-metas[1] = 4; // number of elements in the first dimmension
-metas[2] = 3; // number of elements in the second dimmension
-
-double *values = (double*) malloc(sizeof(double) * 4 * 3);
-double *tmp = values;
-double num = 1;
-for (int i=0; i<4; i++) {
-   for (int j=0; j<3; j++) {
-       *tmp = num++;
-       tmp += 1;
-   }
 }
-
-IStorage* o = s.createObject("Hecuba.hnumpy.StorageNumpy", "mynp", metas, values);
 ```
 
-Currenty unsupported features
+### Classes derived from StorageObjects
 
--   Notice that the current version of this interface only supports the
-    instantiation of persistent Hecuba objects (new or existing). It is
-    not currently possible to instantiate a volatile object to persist
-    it later.
+Hecuba provides the macro HECUBA_ATTRS to define the persistent
+attributes of classes derived from StorageObjects. The parameters of this
+macro are a comma separated pairs composed by type of the attribute and
+the name of the attribute. The number of persistent attributes is
+currently limited to 1024. The following sentence defines a class
+derived from a Storage Object with three attributes: "attr1" of type
+uint64_t, "attr2" of type std::string and "attr3" of type int32_t:
 
--   It is not possible to instantiate an empty StorageNumpy to fill it
-    later.
+```cpp
+class myObjClass:public StorageObject{
 
-Inserting data into Hecuba Objects
-----------------------------------
-
-Once the persistent object is instantiated it is possible to insert new
-data. The method to insert the data depends on the Hecuba base class of
-the object.
-
-1.  StorageObject: the method to insert data into a StorageObject is
-    setAttr. The setAttr method receives two parameters: the name of the
-    attribute and the value of the attribute.
-
-```c++
-void IStorage:: setAttr(const char* attr_name, IStorage* value);
+HECUBA_ATTRS (
+     uint64_t, "attr1",
+     std::string, "attr2",
+     int32_t, "attr3"
+    )
+}
 ```
 
-2.  StorageDicts: the method to insert data into a StorageDict is
-    setItem. The setItem method receives two parameters: the value of
-    the key and the value of the attribute.
+### Classes derived from StorageNumpy
 
-```c++
-void IStorage:: setItem(void* key, IStorage* value);
-```
-3.  StorageNumpys: the method to insert data into a StorageNumpy should
-    be setItem but, at this point of the implementation, the C++
-    interface only supports the setting a whole numpy at instantiation
-    time.
+At this moment, Hecuba does not support any specialization of the
+StorageNumpy, for this reason, the C++ interface of Hecuba does not
+support the definition of derived classes from StorageNumpy. Programmer
+can instantiate StorageNumpys without any additional class definition.
 
-The method to specify the values for keys and attributes is the same. If
-the value is composed of a single element:
+### Supported basic types
 
--   If this element is a string or a IStorage, the parameter should be
-    the address of the variable containing the address of the string
-    or the IStorage.
+Currently the basic types that C++ Hecuba supports are:
 
--   If this element is a basic type (other than a string), the parameter
-    should be the address of the variable containing the value.
+* int32_t, float, double, std:string, bool, char, int64_t.
 
-Example:
-```c++
-//oneobject is a StorageObject with 3 fields: lat, cheers and dictionary
 
-int value = 4;
-oneobject->setAttr("lat", &value);  		//sets an attribute of type int
+## New objects instantiation
 
-char * s = malloc (strlen(“hi there”) + 1);
-strcpy(s, “hi there”);
-oneobject->setAttr(“cheers”, &s);		//sets an attribute of type string
+The object instantiation is as any regular object:
 
-oneobject->setAttr(“dictionary”, &d); 	//d is of type IStorage *
-
-// dint is a dictionary with key of type integer and value of type IStorage
-int key = 6;
-dint->setItem(&key, &oneobject);
-
-// dstr is a dictionary with key of type string and value of type int
-dstr->setItem(&s, &value);
+```cpp
+myObjClass o;
+myDictClass d;
+StorageNumpy sn;
 ```
 
-If the value is composed of more than one element the user needs to
-allocate a chunk of memory enough to hold all the elements. For each
-element, the user should add to the chunk of memory the following:
+The only consideration is that if the programmer implements in the
+derived class a constructor with parameters, that constructor should
+explicitly call the default constructor of the base class.
 
--   If the element is a String or a IStorage, add to the chunk of memory
-    a copy of its address.
 
--   If the element is of basic type (other than a String), add to the
-    chunk of memory a copy of the element itself.
+In the case of the instantiation of a StorageNumpy, Hecuba implements an
+additional constructor that allows to set the numpy data during the
+instantiation. The signature of this constructor is:
 
-Example:
-```c++
-//d is a StorageDict: the key is composed by a float and and an integer
-//			the value is a StorageNumpy
-
-char * key = (char*) malloc (sizeof(float) + sizeof(int));
-
-float *lat_key = (float*) key;
-*lat_key = lat;
-int *ts_key = (int*) (key + sizeof(float));
-*ts_key = ts;
-
-IStorage *sn=s.createObject("hecuba.hnumpy.StorageNumpy","mynp",numpymeta,valueNP);
-
-d->setitem(key, sn)
+```cpp
+StorageNumpy::StorageNumpy(void *data, vector<uint32_t> metas);
 ```
 
-Reading data from Hecuba Objects
---------------------------------
+And this constructor is invoked in a declaration like the following one:
 
-The method to read data from a Hecuba object depends of the type of
-object: If the object is of type StorageDict, the method is getItem. If
-the object is of type StorageObject then the method is getAttr. In the
-case of getItem the parameter is the key of the value to retrieve and in
-the case of getAttr the parameter is the name of the attribute to read.
-For both methods, the second parameter is the address to store the data
-read from storage.
-```c++
-void IStorage::getAttr(const char* attr_name, void * valuetoreturn) const;
-void IStorage::getItem(const void* key, void * valuetoreturn) const;
+```cpp
+StorageNumpy sn (data, metas);
 ```
 
-The chunk of memory contains the data following the same format that the
-insertion of data: for strings or istorage, a pointer to the actual
-data; and for basic types the value of the data.
+Where data is a pointer to a memory region with the content of the numpy
+in C order. Keep in mind that current implementation of StorageNumpy
+only support numpy.ndarrays of elements of type float. And metas is a
+vector that contains the size of each dimension of the numpy.ndarray.
 
-Example:
-```c++
-//simpledict is a dictionary indexed with an integer with values of type integer
+## Persisting new objects
 
-int key = 2;
-int value;
-simpledict->getItem(&keyInt, (void*) &value_retrieved);
+Once an object is instantiated, the first step is to persist it.
+The connection with the database is performed when the first Hecuba
+object is persisted. And this connection will be active during all the
+execution of the process. The method to persist an Hecuba object is make_persistent:
 
-//myobj is a StorageObject with an attribute named “sim_id” of type string
+```cpp
+void make_persistent(std::string name)
+```
+The parameter the name of the persistent object (a string that will identify
+the persistent object in the database):
 
-char* str_retrieved;
-myobj->getAttr("sim_id", &str_retrieved);
+This operation will prepare in the database the tables that will contain the
+object data. The operation to persist a Hecuba object is the same for
+all types of Hecuba base object.
+
+```cpp
+d.make_persistent("mydictname");
 ```
 
-In the case of StorageDicts with values composed of several attributes,
-the user needs to allocate a chunk big enough to contain all the values
-and pass the address of the chunk to the getItem method. After the
-getItem call, the memory chunk will contain all the values following the
-same format than in the setItem call.
+All the insertions in a persisted object are sent asynchronously to the database.
 
-Iterating on StorageDicts
--------------------------
+At this moment it is not possible to insert data in a volatile Hecuba object but in the next releases we will extend this functionality.
 
-We have implemented an iterator on the StorageDict objects that allows
-to iterate through all the keys of a StorageDict.
+The method make_persistent also generates a python file with the class definition of the object (for StorageDict and StorageObjects), that can be used from any python code that needs to access this persistent object.
 
+## Retrieving already existing persistent objects
 
-Example:
-```c++
-//mydict is a StorageDict with a composed key: string and integer
+Hecuba implements the method getByAlias to connect with a previously
+persisted Hecuba Object:
 
-char *it_s;
-int it_ts;
-for(auto it = mydict->begin(); it != mydict->end(); it++) {
-        buffer = (char *)(*it);		//contains one key
-        it_s = *(char**)  buffer; 	//first attribute of the key
-        it_ts = *(int *) (buffer + sizeof(char*));	//second attribute of the key
+```cpp
+void getByAlias(std::string name)
 ```
 
-Currenty unsupported features
+The parameter of this method is the name of the
+object (the one used in the persisting operation).
 
-The Python interface of Hecuba also offers the possibility of iterating
-to get all the values of the StorageDict and to get both values and
-keys. This feature is not implemented in the C++ interface.
+```cpp
+myDict d;
+
+d.getByAlias("mydictname");
+```
+
+## Object Access
+
+The interface to access Hecuba objects depends on the Hecuba base class.
+
+### Accessing StorageDicts
+
+In the case of StorageDict the access is implemented with the same
+operator of C++ maps or vectors: Hecuba overrides the indexing operator
+(\[\])).
+
+In the insertion operation, the user has to specify the element of type
+KeyClass that acts as the index, and the element of type ValueClass that
+needs to insert. For example, if Key is an alias for a KeyClass composed
+of two elements of type int32_t and Value an alias for a ValueClass
+composed of three elements of type int32_t, std::string, and float, the
+following sentence represents a valid insertion in d:
+
+```cpp
+d[Key(1,2)] = Value(3,"hi",(float)3.14)
+```
+
+In the read operation, the indexing operator returns a Value object. To
+facilitate the extraction of each element of the Value we have
+implemented the same interface that offers the standard tuples of C++.
+The following sentence will return the first element of Value
+
+```cpp
+Value v = d[Key(1,2)];
+int32_t v1 = Value::get<0>(v);
+std::string v2 = Value::get<1>(v);
+float v3 = Value::get<2>(v);
+```
+
+The C++ interface of Hecuba also implements an iterator on the keys of a
+persistent StorageDict. The following loop accesses all the elements of
+a StorageDict:
+
+```cpp
+Key k;
+Value v;
+for(auto it = d.begin(); it != d.end(); it++) {
+    k=*it;
+    v=d[k];
+}
+```
+
+### Accessing StorageObjects
+
+In the case of StorageObjects the operator to access the attributes is
+the same than to access attributes of regular C++ objects: Hecuba
+overrides the accessing operator (.). If the user instantiates a
+StorageObject with one attribute named attr1 of type int32_t, then the
+following sentence will assing 1 to the attribute attr1:
+
+```cpp
+o.attr1 = 1;
+```
+
+And the following sentence will read attr1 from o:
+
+```cpp
+int32_t v_read = o.attr1;
+```
+
+### Accessing StorageNumpys
+
+In the case of StorageNumpy the current implementation of C++ interface
+of Hecuba only supports the insertion of the whole numpy data. The
+insertion can be performed in two ways:
+
+-   During the instantiation of the StorageNumpy, using the constructor
+    that receives both the data and the metadata.
+
+-   Using the method setNumpy. The signature of this method is:
+
+```cpp
+StorageNumpy::setNumpy(void *data, vector<uint32_t>metadata)
+```
+
+Where data is a pointer to a memory region with the content of the
+numpy.ndarray in C order and meta is a vector with the size of each
+dimension of the numpy.ndarray.
+
+## Synchronization with disk
+
+All the insertions in persistent Hecuba objects are sent asynchronously
+to the database. Hecuba guarantees that at the end of the session all
+the data will be up to date in the database. However, Hecuba offers a
+method to explicitly synchronize an object with the database. The
+signature of this method is the following:
+
+```cpp
+void sync()
+```
+
+And can be used with any type o persistent Hecuba objects:
+
+```cpp
+d.sync();
+```
+
+## Nested Objects
+
+Both StorageDicts and StorageObjects can contain other Hecuba objects,
+using the class name to declare the attribute.
+
+For example, a StorageDict indexed with integers and with values of type
+StorageNumpy could be defined as follows:
+
+```cpp
+using Key as KeyClass<int32_t>;
+using Value as ValueClass<StorageNumpy>;
+class nestedDict <Key,Value,nestedDict>: public StorageDict{
+} 
+```
+
+And then used as follows:
+
+```cpp
+nestedDict nd;
+nd.make_persistent("nd_dict");
+Key k(0);
+StorageNumpy sn(data,metadata); //data and metadata are variables
+sn.make_persistent("mynumpy"); //initialized properly
+Value v(sn);
+nd[k]=v;
+```
+
+We can use this dictionary as an attribute of an object:
+
+```cpp
+class nestedObject: public StorageObject{
+public:
+    HECUBA_ATTRS(
+        std::string, description,
+        nestedDict, content
+    )
+}
+```
+
+And use it:
+
+```cpp
+nestedObject no;
+no.make_persistent("nested_object");
+no.description = "numpys generated today";
+no.content = nd;
+```
+
+
+
+
+## Compiling C++ applications using Hecuba
+
+Assuming that the variable HECUBA_ROOT contains the path where Hecuba is
+installed, applications using the C++ interface of Hecuba should be
+compiled using the following compiling command:
+
+```
+g++ -o  application \
+	application.cpp \
+	-std=c++11 \
+	-I ${HECUBA_ROOT}/include \
+	-I ${HECUBA_ROOT}/include/hecuba \
+	-L${HECUBA_ROOT}/lib \
+	-lhfetch \
+	-Wl,-rpath,${HECUBA_ROOT}/lib
+```
 
 Lambda architecture in Hecuba
 =============================
@@ -1086,14 +1074,13 @@ class mydict (StorageDict, StorageStream):
    @TypeSpec dict <<key:int>,val:numpy.ndarray>
    '''
 ```
-Exemple: yaml specification (to be used from c++ code)
-```yaml
-- "TypeSpec": [ "mydict", "StorageDict" ]
-  "KeySpec":
-            - [ "key", "int" ]
-            - [ "val", “StorageNumpy”]
+Exemple: C++ class definition (to be used from c++ code)
 
-  "stream":
+```cpp
+class myDictClass <Key,Value,myDictClass>: public StorageDict, public
+StorageStream{
+
+}
 ```
 The consumer should use the function poll to receive the streamed data.
 At this point of the implementation, poll is only supported by the
@@ -1103,30 +1090,37 @@ Python interface of Hecuba.
 def poll() # returns the key and the value of the streamed data
 ```
 
+Example: consumer in Python
+```Python
+d=mydict("dictname")
+k,v=d.poll() #k will value 42 and v will be sn
+```
+
+The code for the producer is the same than when the streaming capability is not set.
 
 Example: producer in Python
 ```python
-d=mydict(“dictname”)
+d=mydict("dictname")
 d[42]=sn # sn is a StorageNumpy
 ```
 
-
 Example: producer in C++
-```c++
-HeubaSession s;
+```cpp
+myDictClass d;
+d.make_persistent("streamdict");
 
-d=s.createObject(“mydict”,”dictname”);
-d.setItem(42,sn); // sn is a StorageNumpy
+// add here the declaration of k and v
+
+d[k] = v; //will store this item in the database
+          // and will send it through the stream
 ```
 
-Example: consumer in Python
-```Python
-d=mydict(“dictname”)
-k,v=d.poll() #k will value 42 and v will be sn
-```
-Currenty unsupported features
+Notice that the data is stored in the database as a regular StorageDict,
+so it is possible to implement applications to perform off-line analysis
+without activating the stream feature in the class definition.
 
-At this point we support the lambda architecture only for StorageDict.
-The values of the StorageDict can be of basic type or can be
-StorageNumpys. The C++ interface does not implement the poll method.
+
+A full example can be found in
+[Hecuba Streaming Examples](https://github.com/bsc-dd/hecuba/examples/streaming), containing a producer implemented both in Python and C++ and its corresponding consumer in Python.
+
 
