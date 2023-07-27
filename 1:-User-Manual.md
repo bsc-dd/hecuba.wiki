@@ -1049,8 +1049,10 @@ g++ -o  application \
 	-I ${HECUBA_ROOT}/include/hecuba \
 	-L${HECUBA_ROOT}/lib \
 	-lhfetch \
-	-Wl,-rpath,${HECUBA_ROOT}/lib
+	-Wl,-rpath,${HECUBA_ROOT}/lib \
+	-Wl,-rpath,${HECUBA_ROOT}/../Hecuba.libs 
 ```
+This compilation command works both for the standalone C++ Hecuba installation and for the python Hecuba installation where the HECUBA\_ROOT Variable should point to the directory that contains the python Hecuba package.
 
 Lambda architecture in Hecuba
 =============================
