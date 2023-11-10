@@ -653,6 +653,20 @@ To run a parallel Hecuba application using PyCOMPSs you should execute the *enqu
     $(pwd)/myapp.py
 ```
 
+Containerized execution with PyCOMPSs
+=====================================
+Hecuba offers support to execute Cassandra in a singularity container. At this moment, this support is only available through the execution with PyCOMPSs. To activate this type of execution, the user has to set the enqueue_compss option *storage\_container\_image* to the value *default*. This option requires a valid singularity Cassandra file to be in the directory $HECUBA\_ROOT/singularity. In the next release, we plan to extend this functionality to use this *storage\_container\_image* option to specify a different path for the singularity file.
+```bash
+    PATH_TO_COMPSS_INSTALLATION/enqueue_compss \
+    --num_nodes = 4 \
+    --storage_props = storage_props.cfg \
+    --storage_home=$HECUBA_ROOT/compss/ \
+    --scheduler=es.bsc.compss.scheduler.fifodatanew.FIFODataScheduler \
+    --storage_container_image=default \
+    --lang=python \
+    $(pwd)/myapp.py
+```
+
 Hecuba Configuration Parameters
 ===============================
 
